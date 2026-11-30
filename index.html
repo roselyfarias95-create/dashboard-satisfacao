@@ -1782,7 +1782,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v210 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v211 (2026-10-18) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -27803,7 +27803,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v210';
+const APP_BUILD = 'v211';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -29016,24 +29016,40 @@ async function pgSincronizar(silencioso){
       if (error) throw error;
     }
     // confere se o banco realmente guardou (uma gravação recusada em silêncio apareceria aqui)
-    let naoPersistiu = 0;
-    for (let i = 0; i < unicos.length; i += 80){
-      const lote = unicos.slice(i, i + 80);
-      const { data: conf, error: errConf } = await sb.from('condo_overrides').select('item_n,nota').in('item_n', lote.map(it => it.n));
-      if (errConf) break;
-      const guardado = new Map((conf || []).map(r => [Number(r.item_n), String(r.nota == null ? '' : r.nota)]));
-      lote.forEach(it => { if (guardado.get(Number(it.n)) !== String(it.nota == null ? '' : it.nota)) naoPersistiu++; });
+    const conferir = async lista => {
+      const div = [];
+      for (let i = 0; i < lista.length; i += 80){
+        const lote = lista.slice(i, i + 80);
+        const { data: conf, error: errConf } = await sb.from('condo_overrides').select('item_n,nota').in('item_n', lote.map(it => it.n));
+        if (errConf) return { div: [], erroLeitura: errTxt(errConf) };   // não deu para conferir: não alarma
+        const guardado = new Map((conf || []).map(r => [Number(r.item_n), r.nota == null ? '' : String(r.nota)]));
+        lote.forEach(it => { const lido = guardado.get(Number(it.n)); if (lido === undefined || lido !== String(it.nota == null ? '' : it.nota)) div.push({ it, lido }); });
+      }
+      return { div };
+    };
+    let divergentes = (await conferir(unicos)).div, motivoBanco = '', recuperadas = 0;
+    if (divergentes.length){   // segunda tentativa, uma linha por vez (também revela o erro do banco, se houver)
+      for (const d of divergentes){
+        const { error } = await sb.from('condo_overrides').upsert(updatesToRow(d.it.n, d.it), { onConflict: 'item_n' });
+        if (error && !motivoBanco) motivoBanco = errTxt(error);
+      }
+      const r2 = await conferir(divergentes.map(d => d.it)); recuperadas = divergentes.length - r2.div.length; divergentes = r2.div;
     }
+    const naoPersistiu = divergentes.length;
     atualizar.forEach(it => { OVERRIDES[it.n] = Object.assign({}, OVERRIDES[it.n], { nota: it.nota, notaPosResolucao: it.notaPosResolucao, statusPesquisa: it.statusPesquisa, comentarioSindico: it.comentarioSindico, comentarioContato: it.comentarioContato, dataPesquisa: it.dataPesquisa, crit: it.crit }); });
     if (atualizar.length){ __rcVersao++; persistOverrides(OVERRIDES); try{ populateFilterOptions(); }catch(e){} render(); }
     __pgUltimasLinhas = { cabecalho: linhas[cols.idxCab], porMes: naoPorMes };
     __pgNaoEncontradas = naoEncontradas;
     const meses = [...mesesAlvo].sort().map(mesLabelBR).join(' e ');
-    const resumo = unicos.length + ' atualizada(s) · ' + iguais + ' já iguais · ' + naoEncontradas.length + ' não encontrada(s) · ' + semNota + ' sem nota (ignoradas) · meses lidos: ' + (meses || 'nenhum com nota') + (foraDoEscopo ? ' · ' + foraDoEscopo + ' linha(s) de outros meses fora do escopo' : '') + (repetidas.length ? ' · ' + repetidas.length + ' nome(s) repetido(s) para o mesmo condomínio (ignorados)' : '') + (naoPersistiu ? ' · ATENÇÃO: ' + naoPersistiu + ' gravação(ões) NÃO ficaram no banco (confira a permissão da tabela condo_overrides)' : '');
+    const resumo = unicos.length + ' atualizada(s) · ' + iguais + ' já iguais · ' + naoEncontradas.length + ' não encontrada(s) · ' + semNota + ' sem nota (ignoradas) · meses lidos: ' + (meses || 'nenhum com nota') + (foraDoEscopo ? ' · ' + foraDoEscopo + ' linha(s) de outros meses fora do escopo' : '') + (repetidas.length ? ' · ' + repetidas.length + ' nome(s) repetido(s) para o mesmo condomínio (ignorados)' : '') + (recuperadas ? ' · ' + recuperadas + ' gravação(ões) falharam na 1ª vez e ficaram certas na 2ª tentativa' : '') + (naoPersistiu ? ' · ATENÇÃO: ' + naoPersistiu + ' gravação(ões) NÃO ficaram no banco (confira a permissão da tabela condo_overrides)' : '');
     Object.assign(cfg, { ultima: Date.now(), resumo, naoEncontradas: naoEncontradas.slice(0, 40), repetidas: repetidas.slice(0, 40) });
     pgSalvarCfg(cfg);
     pgAtualizarTela();
-    if (naoPersistiu) mostrarErroPersistenteOuter('Atenção: ' + naoPersistiu + ' atualização(ões) da planilha não ficaram gravadas no banco (tabela condo_overrides). Elas vão sumir no F5. Me envie este aviso.');
+    if (naoPersistiu){
+      const exemplos = divergentes.slice(0, 4).map(d => (d.it.nome || ('item ' + d.it.n)) + ' (enviada: ' + (d.it.nota === '' ? 'vazia' : d.it.nota) + ' · no banco: ' + (d.lido === undefined ? 'sem registro' : (d.lido === '' ? 'vazia' : d.lido)) + ')').join('; ');
+      console.error('Planilha da pesquisa: gravações que não ficaram no banco:', divergentes.map(d => d.it.n).join(', '), '| motivo do banco:', motivoBanco || '(nenhum erro devolvido)');
+      mostrarErroPersistenteOuter('Atenção: ' + naoPersistiu + ' atualização(ões) da planilha não ficaram gravadas no banco (tabela condo_overrides), mesmo depois de uma segunda tentativa. Elas vão sumir no F5. Exemplos: ' + exemplos + '. ' + (motivoBanco ? 'Motivo informado pelo banco: ' + motivoBanco + '. ' : 'O banco não devolveu erro, o que costuma indicar falta de permissão na tabela. ') + 'Me envie este aviso.');
+    }
     return { atualizadas: unicos.length, iguais, naoEncontradas, repetidas, semNota, foraDoEscopo, meses: [...mesesAlvo].sort() };
   }catch(e){
     console.error('Sincronização da planilha do Google:', e);
