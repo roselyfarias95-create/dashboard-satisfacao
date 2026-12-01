@@ -1353,6 +1353,7 @@ Minimum version required to store current data is: `+i+`.
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="fechamentoMensal" checked> Fechamento do Mês</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="assistenteSC" checked> Assistente SC</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="agendaDia" checked> Agenda do Dia</label>
+        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="entregas" checked> Entregas</label>
       </div>
       <p style="grid-column:1 / -1; font-size:10.5px; color:var(--text-faint); margin:2px 0 0;">Desmarque as abas que esse usuário não deve ver ou acessar. Administradores sempre veem todas as abas.</p>
       <button type="submit" class="login-btn users-add-btn">+ Adicionar</button>
@@ -1395,6 +1396,7 @@ Minimum version required to store current data is: `+i+`.
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="fechamentoMensal"> Fechamento do Mês</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="assistenteSC"> Assistente SC</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="agendaDia"> Agenda do Dia</label>
+        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="entregas"> Entregas</label>
       </div>
       <p style="grid-column:1 / -1; font-size:10.5px; color:var(--text-faint); margin:2px 0 0;">Administradores sempre veem todas as abas, independente da seleção acima.</p>
       <button type="submit" class="login-btn users-add-btn">Salvar alterações</button>
@@ -1782,7 +1784,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v211 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v215 (2026-10-18) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -1834,6 +1836,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <button type="button" class="tab-btn" data-tab="fechamentoMensal"><span class="tab-icon">📊</span><span class="tab-label">Fechamento do Mês</span></button>
       <button type="button" class="tab-btn" data-tab="configuracoes"><span class="tab-icon">⚙️</span><span class="tab-label">Configurações</span></button>
       <button type="button" class="tab-btn" data-tab="agendaDia"><span class="tab-icon">📅</span><span class="tab-label">Agenda do Dia</span></button>
+      <button type="button" class="tab-btn" data-tab="entregas"><span class="tab-icon">🚚</span><span class="tab-label">Entregas</span><span class="tab-badge" id="entregasBadge" style="display:none;"></span></button>
       <button type="button" class="tab-btn" data-tab="formulariosQr"><span class="tab-icon">📱</span><span class="tab-label">Formulários QR</span></button>
       <button type="button" class="tab-btn" data-tab="atividades" id="tabBtnAtividades" style="display:none;"><span class="tab-icon">🕵️</span><span class="tab-label">Atividades da Equipe</span></button>
     </nav>
@@ -3304,7 +3307,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div class="rc-controles">
         <label>Responsável <select id="asFiltroResp" class="filter-select"></select></label>
         <label>Tipo <select id="asFiltroTipo" class="filter-select">
-          <option value="">Todos</option><option value="os">O.S. e demandas</option><option value="pend">Pendências</option><option value="nota">Avaliações baixas</option><option value="inc">Incidentes</option><option value="pos">Contato pós-obra</option>
+          <option value="">Todos</option><option value="os">O.S. e demandas</option><option value="pend">Pendências</option><option value="nota">Avaliações baixas</option><option value="inc">Incidentes</option><option value="pos">Contato pós-obra</option><option value="ent">Entregas</option>
         </select></label>
         <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="asOcultarAcomp"> Esconder os que já têm acompanhamento</label>
         <button type="button" class="clearbtn" id="asRecarregar">↻ Atualizar</button>
@@ -5081,6 +5084,29 @@ CONDOMINIO Y	480	45"></textarea>
     </div>
   </div>
 
+  <!-- ==================== ENTREGAS DE CONDOMÍNIOS ==================== -->
+  <div id="tabEntregas" class="tab-panel" style="display:none;">
+    <header>
+      <div><p class="eyebrow"><span class="rec"></span>Sucesso do Cliente · Servis Eletrônica</p></div>
+    </header>
+    <h2 style="margin:0 0 4px; font-size:20px;">🚚 Acompanhamento de Entregas</h2>
+    <p class="rc-nota" style="margin:0 0 14px;">Cada entrega de condomínio passa por <strong>6 etapas</strong>: reunião de alinhamento, visita para entrega de controles e explicação do aplicativo, envio de token, criar o QR code do GPhone, dia da entrega e, <strong>30 dias depois</strong>, a pesquisa de satisfação. Marque cada etapa como concluída e o Assistente SC cobra as que vencerem.</p>
+    <div class="stats-strip" id="entKpis"></div>
+    <div class="toolbar" style="margin-bottom:12px;">
+      <input type="text" class="search" id="entBusca" list="ent-condo-list" placeholder="Buscar condomínio (digite parte do nome)" autocomplete="off">
+      <datalist id="ent-condo-list"></datalist>
+      <select class="filter-select" id="entFiltroFilial"><option value="">Filial: todas</option></select>
+      <select class="filter-select" id="entFiltroResp"><option value="">Responsável: todos</option></select>
+      <select class="filter-select" id="entFiltroSit"><option value="">Situação: todas</option><option value="atrasada">Com etapa atrasada</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select>
+      <select class="filter-select" id="entFiltroEtapa"><option value="">Próxima etapa: todas</option><option value="reuniao">Reunião de alinhamento</option><option value="visita">Visita (controles e aplicativo)</option><option value="token">Envio de token</option><option value="qrcode">QR code do GPhone</option><option value="entrega">Dia da entrega</option><option value="pesquisa">Pesquisa de 30 dias</option></select>
+      <button type="button" class="login-btn" id="entBtnNova" style="width:auto; margin:0; padding:9px 16px;">➕ Nova entrega</button>
+      <button type="button" class="clearbtn" id="entBtnImportar" title="Cole uma lista de condomínios e datas para criar várias entregas de uma vez">📥 Importar lista</button>
+      <button type="button" class="clearbtn" id="entBtnAtualizar">↻ Atualizar</button>
+    </div>
+    <p class="rc-nota" id="entContagem" style="margin:0 0 10px;"></p>
+    <div class="en-grid" id="entLista"></div>
+  </div>
+
   <!-- ==================== FORMULÁRIOS QR ==================== -->
   <div id="tabFormulariosQr" class="tab-panel" style="display:none;">
     <header>
@@ -5618,7 +5644,7 @@ document.getElementById('btnAtividadesOntem').addEventListener('click', ()=>{
   carregarRelatorioAtividades();
 });
 let currentAllowedTabs = null; // null/empty = acesso a todas as abas
-const ALL_TABS = ['dashboard','pesquisa','cadastro','renovacao','checklist','visitasEmergenciais','relatorioDiario','lembretes','fluxoAtendimento','adocaoDigital','incidentes','demandas','vidaCondominio','equipeMetas','fechamentoMensal','assistenteSC','configuracoes','agendaDia','formulariosQr'];
+const ALL_TABS = ['dashboard','pesquisa','cadastro','renovacao','checklist','visitasEmergenciais','relatorioDiario','lembretes','fluxoAtendimento','adocaoDigital','incidentes','demandas','vidaCondominio','equipeMetas','fechamentoMensal','assistenteSC','configuracoes','agendaDia','formulariosQr','entregas'];
 
 async function sha256(text){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -9913,13 +9939,13 @@ function assistEhOS(d){
   return d.tipo === 'Técnica' || /\bO\.\s?S\.?(?!\w)/i.test(t) || /\bOS\b/.test(t) || /ordem(?:ns)? de servi[cç]o/i.test(t);
 }
 const assistPrioOrdem = { 'Alta': 0, 'Média': 1, 'Baixa': 2 };
-const assistGrupoRotulo = { os: 'O.S. / demanda', pend: 'Pendência', inc: 'Incidente', nota: 'Avaliação baixa', pos: 'Contato pós-obra', man: 'Manual' };
+const assistGrupoRotulo = { os: 'O.S. / demanda', pend: 'Pendência', inc: 'Incidente', nota: 'Avaliação baixa', pos: 'Contato pós-obra', ent: 'Entrega', man: 'Manual' };
 
 function assistGerarAlertas(){
   const out = [];
   const cfg = ASSIST_CFG;
   const add = a => {
-    const r = responsavelSCDoNome(a.condominio);
+    const r = a.responsavelFixo || responsavelSCDoNome(a.condominio);
     a.responsavel = respSemDono(r) ? 'Sem responsável' : r;
     a.fiscal = fiscalizadoraDaFilial(a.filial || dadosCarteiraDoNome(a.condominio).filial);
     a.orientacao = a.responsavel === 'Sem responsável'
@@ -9971,6 +9997,8 @@ function assistGerarAlertas(){
         detalhe: 'Melhorias entregues em ' + fmtDataBRRenov(st.entrega) + ' · ' + (st.dif < 0 ? 'atrasado há ' + Math.abs(st.dif) + ' dia(s)' : 'prazo hoje'), condominio: n.condo_nome, filial: c ? c.filial : '', acao: { tipo: 'posobra', id: n.id }, peso: 2 });
     });
   }catch(e){ console.warn('Alertas pós-obra:', e); }
+  // 3c) entregas de condomínios: etapas do acompanhamento que vencem hoje ou já venceram
+  try{ if (typeof entAlertas === 'function') entAlertas().forEach(a => add(a)); }catch(e){ console.warn('Alertas das entregas:', errTxt(e)); }
   // 4) clientes com as últimas avaliações baixas (3 meses mais recentes), sem repetir quem já tem pendência
   const porCondo = new Map();
   mesesDados.slice(0, 3).forEach(m => itensDoMesDeduplicados(m).forEach(d => {
@@ -10129,7 +10157,7 @@ async function assistCarregarBase(){
     if (sb && !demLoaded && typeof loadDemandas === 'function') ps.push(loadDemandas());
     if (sb && !incLoaded && typeof loadIncidentes === 'function') ps.push(loadIncidentes());
     if (sb && !renovLoaded && typeof loadRenovacaoData === 'function') ps.push(loadRenovacaoData());
-    ps.push(assistCarregarAcomp()); ps.push(assistCarregarDispensados()); ps.push(negPosCarregar()); ps.push(negCarregarHistorico());
+    ps.push(assistCarregarAcomp()); ps.push(assistCarregarDispensados()); ps.push(negPosCarregar()); ps.push(negCarregarHistorico()); ps.push(typeof entCarregar === 'function' ? entCarregar() : null);
     await Promise.allSettled(ps);
   }finally{ __assistCarregandoBase = false; }
   __assistBaseCarregada = true;
@@ -10261,6 +10289,9 @@ function assistAbrirAlerta(a){
   } else if (a.acao.tipo === 'posobra'){
     irPara('renovacao');
     setTimeout(() => { const b = document.querySelector('[data-renov-subtab="revisao"]'); if (b) b.click(); setTimeout(() => { const n = renovNegociacoes.find(x => String(x.id) === String(a.acao.id)); if (n) negPosAbrirModal(n); }, 350); }, 350);
+  } else if (a.acao.tipo === 'entrega'){
+    irPara('entregas');
+    setTimeout(() => { if (typeof entRolarParaCartao === 'function') entRolarParaCartao(a.acao.id); }, 500);
   } else if (a.acao.tipo === 'pesquisa'){
     irPara('pesquisa');
     setTimeout(() => { const it = DATA.find(x => x.n === a.acao.n); if (it) openPesquisaModal(it); }, 350);
@@ -10560,18 +10591,23 @@ async function assistDadosFimDia(dia, resp){
   }
   tarefasAgenda.filter(t => t.concluida).forEach(t => feitos.push('Tarefa da agenda concluída: ' + t.titulo + ' (' + t.responsavel + ')'));
   tarefasAgenda.filter(t => !t.concluida).forEach(t => pend.push('Tarefa da agenda não concluída: ' + t.titulo + ' (' + t.responsavel + ')'));
-  const alertasAtivos = assistAlertasEmAberto().filter(a => aceita(a.responsavel));
+  // entregas de condomínios: o que foi feito no dia e as pendências de hoje em diante (as de antes de hoje ficam de fora)
+  let ent = { feitos: [], amanha: [], entregas: [] };
+  try{ if (typeof entParaRelatorio === 'function'){ if (!__entCarregado) await entCarregar(); ent = entParaRelatorio(dia, aceita); } }catch(e){ console.warn('Entregas no relatório do dia:', errTxt(e)); }
+  ent.feitos.forEach(x => feitos.push(x)); ent.amanha.forEach(x => amanha.push(x));
+  const alertasAtivos = assistAlertasEmAberto().filter(a => aceita(a.responsavel) && a.grupo !== 'ent');   // as entregas têm seção própria
   alertasAtivos.slice(0, 15).forEach(a => pend.push(a.prioridade + ' · ' + a.titulo + ' — ' + a.condominio));
   if (alertasAtivos.length > 15) pend.push('... e mais ' + (alertasAtivos.length - 15) + ' prioridade(s) no Assistente SC.');
   const altas = alertasAtivos.filter(a => a.prioridade === 'Alta').length;
   if (altas) amanha.push('Começar pelas ' + altas + ' prioridade(s) alta(s) que continuam abertas.');
-  return { feitos, pend, amanha, resumo: { feitos: feitos.length, pend: pend.length, altas } };
+  return { feitos, pend, amanha, entregas: ent.entregas, resumo: { feitos: feitos.length, pend: pend.length, altas } };
 }
 function assistTextoFimDia(dados, dia, resp){
   const sec = (tit, l, vazio) => tit + '\n' + (l.length ? l.map(x => '• ' + x).join('\n') : '• ' + vazio);
   return 'RELATÓRIO DO DIA — ' + rcFmtData(dia) + ' · ' + (resp || 'Equipe toda') + '\n\n' +
     sec('✅ FEITO HOJE', dados.feitos, 'Nenhuma atividade registrada no dia.') + '\n\n' +
     sec('⏳ AINDA PENDENTE', dados.pend, 'Nada pendente. 🎉') + '\n\n' +
+    sec('🚚 ENTREGAS EM IMPLANTAÇÃO — pendências de hoje em diante', typeof entLinhasRelatorio === 'function' ? entLinhasRelatorio(dados.entregas || []) : [], 'Nenhuma entrega com pendência de hoje em diante.') + '\n\n' +
     sec('📅 PARA AMANHÃ', dados.amanha, 'Nenhuma cobrança marcada para amanhã.') + '\n\n' +
     'Gerado pelo Assistente SC em ' + new Date().toLocaleString('pt-BR') + (assistUsuario() ? ' por ' + assistUsuario() : '') + '.';
 }
@@ -10581,8 +10617,8 @@ async function assistRenderFimDia(){
   const dados = await assistDadosFimDia(dia, resp);
   __assistTextoFimDia = assistTextoFimDia(dados, dia, resp);
   const bloco = (tit, l, cor) => '<div class="as-card" style="border-left-color:' + cor + ';"><div class="as-tit">' + tit + ' <span style="font-weight:400; color:var(--text-faint);">(' + l.length + ')</span></div>' + (l.length ? '<ul style="margin:6px 0 0 18px; padding:0; font-size:12.5px; line-height:1.6;">' + l.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>' : '<div class="as-sub">Nada por aqui.</div>') + '</div>';
-  document.getElementById('asFdCorpo').innerHTML = '<p class="rc-nota" style="margin:0 0 10px;">' + escapeHtml(resp || 'Equipe toda') + ' · ' + escapeHtml(rcFmtData(dia)) + '. O relatório junta o que foi registrado nos acompanhamentos, nas demandas e O.S. concluídas, nas pesquisas feitas e na Agenda do Dia.</p>' +
-    bloco('✅ Feito', dados.feitos, 'var(--ok)') + bloco('⏳ Ainda pendente', dados.pend, '#f59e0b') + bloco('📅 Para amanhã', dados.amanha, '#a78bfa');
+  document.getElementById('asFdCorpo').innerHTML = '<p class="rc-nota" style="margin:0 0 10px;">' + escapeHtml(resp || 'Equipe toda') + ' · ' + escapeHtml(rcFmtData(dia)) + '. O relatório junta o que foi registrado nos acompanhamentos, nas demandas e O.S. concluídas, nas pesquisas feitas, na Agenda do Dia e nas entregas de condomínios (aqui só as pendências de hoje em diante).</p>' +
+    bloco('✅ Feito', dados.feitos, 'var(--ok)') + bloco('⏳ Ainda pendente', dados.pend, '#f59e0b') + bloco('🚚 Entregas em implantação (pendências de hoje em diante)', typeof entLinhasRelatorio === 'function' ? entLinhasRelatorio(dados.entregas || []) : [], '#38bdf8') + bloco('📅 Para amanhã', dados.amanha, '#a78bfa');
 }
 async function assistCopiarFimDia(){
   if (!__assistTextoFimDia) await assistRenderFimDia();
@@ -15956,7 +15992,7 @@ class MultiVal extends Array {}
 function msEq(a, f){ return (f instanceof MultiVal) ? f.includes(String(a)) : a === f; }
 function msArr(f){ return Array.isArray(f) ? f.map(String) : ((f === '' || f === null || f === undefined) ? [] : [String(f)]); }   // aceita MultiVal e listas comuns
 function msToggle(sel, v){ const c = new Set(msArr(sel.value)); if (c.has(v)) c.delete(v); else c.add(v); sel.value = [...c]; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
-const MS_FILTROS = ["cadSindFilial", "cadSindStatus", "cadSindTipo", "cadSindCondo", "cadSindColunas", "renovFilterFilial", "renovFilterResponsavel", "renovBreveFilterFilial", "renovBreveFilterResponsavel", "renovBreveFilterFaixa", "renovNegFilterFilial", "renovNegFilterResponsavel", "renovNegFilterStatus", "renovNegFilterTempoRenovado", "renovTAFiltroFilial", "renovTAFiltroResp", "renovTAFiltroItem", "renovTAFiltroStatus", "renovComFiltroSit", "renovRedStatus", "renovMDFilterFilial", "renovMDFilterResponsavel", "cronogramaFilterStatus", "cronogramaFilterFilial", "vnFilial", "vnResp", "vnEtapa", "rvFilial", "rvResp", "rvItem", "amFilial", "amResp", "amFase", "amItem", "enFilial", "enResp", "renovPdFilial", "renovPdResp", "renovRenovadosFilterFilial", "renovRenovadosFilterResponsavel", "renovRenovadosFilterStatus", "renovRenovadosFilterTempoRenovado", "asFiltroResp", "asFiltroTipo", "asAcFiltroResp", "asAcFiltroSit", "asAgFiltroResp", "lembreteFilterStatus", "lembreteFilterFilial", "demFilterFilial", "demFilterResponsavel", "demFilterStatus", "demFilterPrioridade", "incFilterGravidade", "incFilterStatus", "incFilterFilial", "faFilterFilial", "faFilterStatus", "adFilterFilial", "adFilterStatus", "veFilterFilial", "veFilterStatus", "veFilterSetor", "veFilterRealizada", "veFilterResponsavel", "ffFilterTipo", "vidaKanbanFilterFilial", "vidaKanbanFilterRisco", "vidaTimelineStatus", "fqrFiltroFilial", "fqrFiltroTrat", "carteirasFiltroFilial", "carteirasFiltroResp"];
+const MS_FILTROS = ["entFiltroFilial", "entFiltroResp", "entFiltroSit", "entFiltroEtapa", "cadSindFilial", "cadSindStatus", "cadSindTipo", "cadSindCondo", "cadSindColunas", "renovFilterFilial", "renovFilterResponsavel", "renovBreveFilterFilial", "renovBreveFilterResponsavel", "renovBreveFilterFaixa", "renovNegFilterFilial", "renovNegFilterResponsavel", "renovNegFilterStatus", "renovNegFilterTempoRenovado", "renovTAFiltroFilial", "renovTAFiltroResp", "renovTAFiltroItem", "renovTAFiltroStatus", "renovComFiltroSit", "renovRedStatus", "renovMDFilterFilial", "renovMDFilterResponsavel", "cronogramaFilterStatus", "cronogramaFilterFilial", "vnFilial", "vnResp", "vnEtapa", "rvFilial", "rvResp", "rvItem", "amFilial", "amResp", "amFase", "amItem", "enFilial", "enResp", "renovPdFilial", "renovPdResp", "renovRenovadosFilterFilial", "renovRenovadosFilterResponsavel", "renovRenovadosFilterStatus", "renovRenovadosFilterTempoRenovado", "asFiltroResp", "asFiltroTipo", "asAcFiltroResp", "asAcFiltroSit", "asAgFiltroResp", "lembreteFilterStatus", "lembreteFilterFilial", "demFilterFilial", "demFilterResponsavel", "demFilterStatus", "demFilterPrioridade", "incFilterGravidade", "incFilterStatus", "incFilterFilial", "faFilterFilial", "faFilterStatus", "adFilterFilial", "adFilterStatus", "veFilterFilial", "veFilterStatus", "veFilterSetor", "veFilterRealizada", "veFilterResponsavel", "ffFilterTipo", "vidaKanbanFilterFilial", "vidaKanbanFilterRisco", "vidaTimelineStatus", "fqrFiltroFilial", "fqrFiltroTrat", "carteirasFiltroFilial", "carteirasFiltroResp"];
 function msOpcoes(sel){ return [...sel.options].filter(o => o.value !== '').map(o => ({ v: o.value, t: o.textContent.trim() })); }
 function msPrefixo(sel){
   const o0 = sel.options[0]; let t = o0 && o0.value === '' ? o0.textContent.trim() : '';
@@ -18663,6 +18699,7 @@ function initTabs(){
       document.getElementById('tabConfiguracoes').style.display = tab === 'configuracoes' ? 'block' : 'none';
       document.getElementById('tabAgendaDia').style.display = tab === 'agendaDia' ? 'block' : 'none';
       document.getElementById('tabFormulariosQr').style.display = tab === 'formulariosQr' ? 'block' : 'none';
+      document.getElementById('tabEntregas').style.display = tab === 'entregas' ? 'block' : 'none';
       document.getElementById('tabAtividades').style.display = tab === 'atividades' ? 'block' : 'none';
       document.getElementById('tabAssistenteSC').style.display = tab === 'assistenteSC' ? 'block' : 'none';
       document.getElementById('sharedFilterBar').style.display = (tab === 'dashboard' || tab === 'pesquisa') ? '' : 'none';
@@ -18739,6 +18776,9 @@ function initTabs(){
       }
       if (tab === 'formulariosQr'){
         if (typeof loadFormulariosQr === 'function') loadFormulariosQr();
+      }
+      if (tab === 'entregas'){
+        if (typeof entAbrirAba === 'function') entAbrirAba();
       }
       if (tab === 'atividades'){
         if (typeof carregarRelatorioAtividades === 'function') carregarRelatorioAtividades();
@@ -27803,7 +27843,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v211';
+const APP_BUILD = 'v215';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -30665,6 +30705,462 @@ document.getElementById('btnBackupManual').addEventListener('click', async ()=>{
     btn.disabled = false; btn.textContent = original;
   }
 });
+</script>
+<style id="estiloEntregas">
+/* Entregas de condomínios */
+.en-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:14px; }
+.en-card{ background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius-md); padding:14px 16px; box-shadow:var(--shadow-panel); display:flex; flex-direction:column; gap:8px; }
+.en-card.atrasada{ border-color:rgba(255,77,94,.55); }
+.en-card.concluida{ opacity:.88; }
+.en-card.destaque{ outline:2px solid var(--accent); }
+.en-topo{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.en-nome{ font-weight:800; font-size:15px; line-height:1.25; }
+.en-meta{ font-size:12px; color:var(--text-faint); line-height:1.5; }
+.en-chip{ font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; border-radius:999px; padding:4px 10px; border:1px solid; white-space:nowrap; }
+.en-chip.andamento{ color:#f59e0b; border-color:#f59e0b; } .en-chip.atrasada{ color:var(--critico); border-color:var(--critico); } .en-chip.concluida{ color:var(--ok); border-color:var(--ok); }
+.en-barra{ display:grid; grid-template-columns:repeat(6, 1fr); gap:4px; }
+.en-barra span{ height:8px; border-radius:4px; background:#2a3550; }
+.en-barra span.concluida{ background:var(--ok); } .en-barra span.atrasada{ background:var(--critico); } .en-barra span.agendada{ background:#38bdf8; } .en-barra span.na{ background:#475069; opacity:.5; }
+.en-prox{ font-size:12.5px; }
+.en-etapas{ display:flex; flex-direction:column; gap:2px; margin-top:2px; }
+.en-etapa{ display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:8px; cursor:pointer; font-size:12.5px; border:1px solid transparent; }
+.en-etapa:hover{ background:var(--bg-panel-2); border-color:var(--line); }
+.en-etapa .en-ico{ width:22px; text-align:center; flex:0 0 auto; }
+.en-etapa .en-rot{ flex:1; min-width:0; line-height:1.3; }
+.en-etapa .en-data{ font-size:11.5px; color:var(--text-faint); white-space:nowrap; text-align:right; }
+.en-etapa.concluida .en-rot{ color:var(--text-dim); } .en-etapa.concluida .en-data{ color:var(--ok); }
+.en-etapa.atrasada .en-data{ color:var(--critico); font-weight:700; } .en-etapa.na{ opacity:.55; }
+.en-pesq{ font-size:12px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; padding:8px 10px; line-height:1.5; }
+.en-acoes{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
+.en-vincs{ display:flex; gap:6px; flex-wrap:wrap; }
+.en-vinc{ font-size:11px; font-weight:600; border-radius:999px; padding:4px 10px; border:1px solid; }
+.en-vinc.ok{ color:var(--ok); border-color:rgba(34,197,94,.5); background:var(--ok-bg); } .en-vinc.erro{ color:var(--critico); border-color:rgba(255,77,94,.5); background:var(--critico-bg); }
+@media (max-width:820px){ .en-grid{ grid-template-columns:1fr; } }
+</style>
+<script>
+// ============================================================================
+// ENTREGAS DE CONDOMÍNIOS — acompanhamento pelo Sucesso do Cliente
+// Cada entrega é um registro em configuracoes_sistema (chave "entrega_<id>"), então não precisa criar tabela no banco.
+// ============================================================================
+const ENT_ETAPAS = [
+  { k: 'reuniao', ico: '🤝', rot: 'Reunião de alinhamento', curto: 'reunião de alinhamento', dias: -14 },
+  { k: 'visita', ico: '🔑', rot: 'Visita para entrega de controles e explicação sobre o aplicativo', curto: 'visita de controles e aplicativo', dias: -7 },
+  { k: 'token', ico: '🔐', rot: 'Envio de token', curto: 'envio de token', dias: -3 },
+  { k: 'qrcode', ico: '📱', rot: 'Criar QR code do GPhone', curto: 'QR code do GPhone', dias: -3 },
+  { k: 'entrega', ico: '🚚', rot: 'Dia da entrega', curto: 'dia da entrega', dias: 0 },
+  { k: 'pesquisa', ico: '📝', rot: '30 dias após: pesquisa de satisfação', curto: 'pesquisa de satisfação (30 dias)', dias: 30 },
+];
+const ENT_STATUS = ['Pendente', 'Agendada', 'Concluída', 'Não se aplica'];
+let __ent = new Map(), __entCarregado = false, __entRespostas = [], __entRespCarregadas = false;
+const entHoje = () => agendaHojeISO();
+const entFmt = iso => iso ? fmtDataBRRenov(String(iso).slice(0, 10)) : '';
+function entSituacaoEtapa(e){
+  if (!e) return 'pendente';
+  if (e.status === 'Concluída') return 'concluida';
+  if (e.status === 'Não se aplica') return 'na';
+  if (e.prevista && assistDiasAte(e.prevista) < 0) return 'atrasada';
+  return e.status === 'Agendada' ? 'agendada' : 'pendente';
+}
+function entResumo(rec){
+  const itens = ENT_ETAPAS.map((x, i) => ({ x, i, e: (rec.etapas || {})[x.k] || {}, sit: entSituacaoEtapa((rec.etapas || {})[x.k]) }));
+  const validas = itens.filter(i => i.sit !== 'na'), abertas = itens.filter(i => i.sit !== 'concluida' && i.sit !== 'na'), atrasadas = itens.filter(i => i.sit === 'atrasada');
+  const proxima = abertas.slice().sort((a, b) => String(a.e.prevista || '9999').localeCompare(String(b.e.prevista || '9999')) || a.i - b.i)[0] || null;
+  return { itens, total: validas.length, feitas: validas.length - abertas.length, atrasadas, proxima, situacao: !abertas.length ? 'concluida' : (atrasadas.length ? 'atrasada' : 'andamento') };
+}
+async function entCarregar(){
+  try{
+    if (!sb) return;
+    const { data, error } = await sb.from('configuracoes_sistema').select('chave,valor').like('chave', 'entrega_%');
+    if (error) throw error;
+    const m = new Map(); (data || []).forEach(r => { try{ const v = JSON.parse(r.valor); if (v && v.id) m.set(String(v.id), v); }catch(e){} });
+    __ent = m;
+  }catch(e){ console.warn('Entregas:', errTxt(e)); }
+  finally{ __entCarregado = true; entAtualizarBadge(); }
+}
+async function entGravar(rec){
+  const { error } = await sb.from('configuracoes_sistema').upsert({ chave: 'entrega_' + rec.id, valor: JSON.stringify(rec), atualizado_em: new Date().toISOString() }, { onConflict: 'chave' });
+  if (error) throw error;
+  __ent.set(String(rec.id), rec);
+}
+// lê a versão mais recente do banco antes de mudar uma etapa (duas pessoas mexendo ao mesmo tempo não se atropelam)
+async function entAtualizar(id, mudar, texto){
+  let atual = null;
+  try{ const { data } = await sb.from('configuracoes_sistema').select('valor').eq('chave', 'entrega_' + id).limit(1); if (data && data[0]) atual = JSON.parse(data[0].valor); }catch(e){}
+  atual = atual || __ent.get(String(id)); if (!atual) throw new Error('entrega não encontrada');
+  const novo = JSON.parse(JSON.stringify(atual)); mudar(novo);
+  if (texto) novo.historico = (novo.historico || []).concat([{ em: new Date().toISOString(), por: assistUsuario(), texto }]).slice(-120);
+  await entGravar(novo); return novo;
+}
+function entNomesCondominios(){
+  const m = new Map(); const add = n => { n = String(n || '').trim(); if (n) m.set(normalizeNomeCondo(n), n); };
+  try{ DATA.forEach(d => add(d.nome)); }catch(e){} try{ (CADASTRO_LIVE || []).forEach(c => add(c.nome)); }catch(e){}
+  return [...m.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+// ---------- Vínculo: ao concluir a entrega, o condomínio entra no Cadastro de Condomínios e na Pesquisa ----------
+const ENT_FILIAL_CAD = f => { const c = normalizeFilialCanonica(f); return c === 'Ceará' ? 'CEARÁ' : (c === 'Maranhão' ? 'MARANHÃO' : (c === 'Amazonas' ? 'MANAUS' : (c === 'SECOPI' ? 'SECOPI' : String(f || '')))); };
+async function entVincularCadastro(rec){
+  const r = await paginar(() => sb.from('cadastro_condominios').select('*')); if (r.error) throw r.error;
+  const todos = r.data || [], mesmo = c => normalizeNomeCondo(c.nome) === normalizeNomeCondo(rec.condominio) || pqMesmoConjuntoTokens(c.nome, rec.condominio);
+  const achado = todos.find(mesmo);
+  if (achado){
+    if (!String(achado.responsavel || '').trim() && rec.responsavel){ const { error } = await sb.from('cadastro_condominios').update({ responsavel: rec.responsavel, updated_at: new Date().toISOString() }).eq('item_id', achado.item_id); if (error) throw error; }
+    return { criado: false, nome: achado.nome, inativo: (achado.status || 'Ativo') === 'Inativo' };
+  }
+  const filial = ENT_FILIAL_CAD(rec.filial);
+  if (!filial) throw new Error('defina a filial da entrega (Editar entrega) para cadastrar o condomínio');
+  const real = rec.etapas.entrega.realizada;
+  const row = { item_id: todos.reduce((m, c) => Math.max(m, Number(c.item_id) || 0), 0) + 1, nome: rec.condominio, filial, responsavel: rec.responsavel, status: 'Ativo', sindico: '', modalidade: '', obs: 'Cadastrado automaticamente ao concluir a entrega' + (real ? ' em ' + entFmt(real) : '') + '.', updated_at: new Date().toISOString() };
+  const { error } = await sb.from('cadastro_condominios').insert(row); if (error) throw error;
+  try{ await carregarCadastroLive(); }catch(e){}
+  try{ cadastroLoaded = false; }catch(e){}   // a tela do Cadastro recarrega na próxima vez que for aberta
+  return { criado: true, nome: rec.condominio, inativo: false };
+}
+async function entVincularPesquisa(rec, nomeOficial){
+  const p = rec.etapas.pesquisa; if (p.status === 'Não se aplica') return { ignorada: true };
+  const alvo = String(p.prevista || assistSomaDias(rec.etapas.entrega.realizada || entHoje(), 30)).slice(0, 7);
+  const meses = [...new Set(DATA.map(d => getMes(d)))].sort(), ultimo = meses[meses.length - 1];
+  let mes = alvo;
+  if (!meses.includes(alvo)){ if (alvo > ultimo) return { aguarda: true, mes: alvo }; mes = ultimo; }   // rodada futura: o condomínio já está no Cadastro e entra quando a rodada for aberta
+  const nome = nomeOficial || rec.condominio, mesmo = d => normalizeNomeCondo(d.nome) === normalizeNomeCondo(nome) || pqMesmoConjuntoTokens(d.nome, nome);
+  if (DATA.some(d => getMes(d) === mes && mesmo(d))) return { jaTinha: true, mes };
+  const item = { n: await proximoNLivre(), filial: ENT_FILIAL_CAD(rec.filial) || 'Não definida', nome, nota: '—', dataPesquisa: '', statusPesquisa: 'Pendente', crit: 'pendente', setor: 'Não se aplica', motivo: '—', resolvido: null, notaPosResolucao: '', pend: 'Pesquisa registrada como não realizada.', resolucao: '', mesReferencia: mes };
+  item.humor = classifyHumor(item);
+  let tent = 0;
+  while (true){
+    const { error } = await sb.from('condo_extra').insert(itemToExtraRow(item));
+    if (!error) break;
+    const colisao = error.code === '23505' || /duplicate key/i.test(error.message || '');
+    if (!colisao || ++tent > 6) throw error;
+    item.n = await proximoNLivre();
+  }
+  DATA.push(item); try{ populateFilterOptions(); render(); }catch(e){}
+  return { criada: true, mes };
+}
+async function entVincular(rec){
+  const v = { em: new Date().toISOString(), por: assistUsuario() }, linhas = [];
+  let nomeOficial = null;
+  try{ const c = await entVincularCadastro(rec); nomeOficial = c.nome; v.cadastro = c; linhas.push('🏢 Cadastro de Condomínios: ' + (c.criado ? 'condomínio cadastrado agora (Ativo).' : 'o condomínio já estava cadastrado' + (c.inativo ? ', mas está INATIVO: reative se for o caso.' : '.'))); }
+  catch(e){ v.cadastro = { erro: errTxt(e) }; linhas.push('🏢 Cadastro de Condomínios: não consegui (' + errTxt(e) + ').'); }
+  try{ const q = await entVincularPesquisa(rec, nomeOficial); v.pesquisa = q; linhas.push('📝 Pesquisa: ' + (q.ignorada ? 'etapa marcada como "não se aplica".' : (q.aguarda ? 'a rodada de ' + mesLabelBR(q.mes) + ' ainda não foi aberta; o condomínio já está no Cadastro e entra nela quando você abrir a rodada.' : (q.jaTinha ? 'o condomínio já tem pesquisa em ' + mesLabelBR(q.mes) + '.' : 'pesquisa pendente criada em ' + mesLabelBR(q.mes) + '.')))); }
+  catch(e){ v.pesquisa = { erro: errTxt(e) }; linhas.push('📝 Pesquisa: não consegui (' + errTxt(e) + ').'); }
+  await entAtualizar(rec.id, r => { r.vinculos = v; }, 'Vínculo com Cadastro e Pesquisa: ' + linhas.join(' | '));
+  return linhas;
+}
+// ---------- o caminho de volta: pesquisa respondida no Pesquisas conclui a etapa dos 30 dias ----------
+async function entSincronizarPesquisas(){
+  if (!negPodeEditar() || !sb) return false;
+  let mudou = false;
+  for (const rec of [...__ent.values()]){
+    const p = rec.etapas.pesquisa, en = rec.etapas.entrega;
+    if (!p || !en || p.status === 'Concluída' || p.status === 'Não se aplica' || en.status !== 'Concluída') continue;
+    const desde = String(p.prevista || assistSomaDias(en.realizada, 30)).slice(0, 7);
+    const item = DATA.filter(d => getMes(d) >= desde && d.statusPesquisa === 'Concluída' && !isNaN(parseFloat(String(d.nota).replace(',', '.'))) && (normalizeNomeCondo(d.nome) === normalizeNomeCondo(rec.condominio) || pqMesmoConjuntoTokens(d.nome, rec.condominio))).sort((a, b) => getMes(a).localeCompare(getMes(b)))[0];
+    if (!item) continue;
+    const data = /^\d{4}-\d{2}-\d{2}/.test(String(item.dataPesquisa || '')) ? String(item.dataPesquisa).slice(0, 10) : entHoje();
+    try{ await entAtualizar(rec.id, r => { Object.assign(r.etapas.pesquisa, { status: 'Concluída', realizada: data, obs: 'Concluída automaticamente: nota ' + item.nota + ' registrada em Pesquisas (' + mesLabelBR(getMes(item)) + ').' }); }, '30 dias após: pesquisa concluída automaticamente (nota ' + item.nota + ' em ' + mesLabelBR(getMes(item)) + ')'); mudou = true; }catch(e){ console.warn('Entregas: conclusão automática da pesquisa:', errTxt(e)); }
+  }
+  return mudou;
+}
+// ---------- Entregas: resultado ----------
+function entNovoRegistro(d){
+  const etapas = {}; ENT_ETAPAS.forEach(x => { etapas[x.k] = { status: 'Pendente', prevista: (d.sugerir && d.data_entrega) ? assistSomaDias(d.data_entrega, x.dias) : '', realizada: '', obs: '' }; });
+  if (d.data_entrega) etapas.entrega.prevista = d.data_entrega;
+  return { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), condominio: d.condominio, filial: d.filial, responsavel: d.responsavel, data_entrega: d.data_entrega || '', obs: d.obs || '', criada_em: new Date().toISOString(), criada_por: assistUsuario(), etapas, historico: [{ em: new Date().toISOString(), por: assistUsuario(), texto: 'Entrega criada' }] };
+}
+// ---------- respostas da pesquisa de satisfação depois da entrega (formulários QR de moradores e síndicos) ----------
+async function entCarregarRespostas(){
+  __entRespostas = [];
+  if (!sb){ __entRespCarregadas = true; return; }
+  for (const t of ['pesquisa_morador', 'pesquisa_sindico']){
+    try{
+      const r = await paginar(() => sb.from(t).select('condominio,nota_geral,criado_em')); if (r.error) throw r.error;
+      (r.data || []).forEach(x => __entRespostas.push({ tipo: t === 'pesquisa_morador' ? 'morador' : 'síndico', cond: normalizeNomeCondo(x.condominio || ''), nota: parseFloat(String(x.nota_geral).replace(',', '.')), em: String(x.criado_em || '').slice(0, 10) }));
+    }catch(e){ console.warn('Respostas da pesquisa (' + t + '):', errTxt(e)); }
+  }
+  __entRespCarregadas = true;
+}
+function entRespostasDe(rec){
+  const real = rec.etapas && rec.etapas.entrega && rec.etapas.entrega.status === 'Concluída' ? rec.etapas.entrega.realizada : '';
+  if (!real) return null;
+  const alvo = normalizeNomeCondo(rec.condominio), l = __entRespostas.filter(r => r.cond === alvo && r.em >= real);
+  const notas = l.filter(r => !isNaN(r.nota)), media = notas.length ? notas.reduce((a, r) => a + r.nota, 0) / notas.length : null;
+  return { n: l.length, media, moradores: l.filter(r => r.tipo === 'morador').length, sindicos: l.filter(r => r.tipo === 'síndico').length };
+}
+// ---------- alertas para o Assistente SC (viram prioridades e tarefas da agenda) ----------
+function entAlertas(){
+  if (!__entCarregado) return [];
+  const out = [];
+  __ent.forEach(rec => ENT_ETAPAS.forEach(x => {
+    const e = (rec.etapas || {})[x.k], sit = entSituacaoEtapa(e);
+    if (!e || sit === 'concluida' || sit === 'na' || !e.prevista) return;
+    const dif = assistDiasAte(e.prevista); if (dif > 0) return;   // só o que vence hoje ou já venceu
+    out.push({ grupo: 'ent', chave: 'ent:' + rec.id + ':' + x.k, tipo: 'entrega', prioridade: dif < -3 ? 'Alta' : 'Média', titulo: 'Entrega · ' + x.curto + (dif < 0 ? ' atrasada' : ' é hoje'),
+      detalhe: 'Prevista para ' + entFmt(e.prevista) + (dif < 0 ? ' · atrasada há ' + Math.abs(dif) + ' dia(s)' : ''), condominio: rec.condominio, filial: rec.filial, responsavelFixo: rec.responsavel, acao: { tipo: 'entrega', id: rec.id }, peso: 2 });
+  }));
+  return out;
+}
+function entParaRelatorio(dia, aceita){
+  const feitos = [], amanha = [], entregas = [], depois = assistSomaDias(dia, 1);
+  __ent.forEach(rec => {
+    if (!aceita(rec.responsavel)) return;
+    ENT_ETAPAS.forEach(x => { const e = (rec.etapas || {})[x.k]; if (e && e.status === 'Concluída' && String(e.realizada) === dia) feitos.push('Entrega · ' + x.rot + ' concluída: ' + rec.condominio + (rec.responsavel ? ' (' + rec.responsavel + ')' : '')); });
+    const r = entResumo(rec); if (r.situacao === 'concluida') return;
+    const abertas = r.itens.filter(i => i.sit !== 'concluida' && i.sit !== 'na');
+    const futuras = abertas.filter(i => i.e.prevista && i.e.prevista >= dia).sort((a, b) => a.e.prevista.localeCompare(b.e.prevista) || a.i - b.i);   // só de hoje em diante
+    const primeira = abertas[0], semData = primeira && !primeira.e.prevista ? primeira : null;   // a etapa que vem agora e ainda não tem data
+    if (!futuras.length && !semData) return;
+    futuras.filter(i => i.e.prevista === depois).forEach(i => amanha.push('Entrega · ' + i.x.rot + ': ' + rec.condominio + (rec.responsavel ? ' (' + rec.responsavel + ')' : '')));
+    entregas.push({ condominio: rec.condominio, resp: rec.responsavel || '', semData: semData ? semData.x.curto : '', itens: futuras.map(i => ({ rot: i.x.curto, data: i.e.prevista, dias: Math.round((new Date(i.e.prevista + 'T12:00:00') - new Date(dia + 'T12:00:00')) / 86400000) })) });
+  });
+  entregas.sort((a, b) => String(a.itens[0] ? a.itens[0].data : '9999').localeCompare(String(b.itens[0] ? b.itens[0].data : '9999')) || a.condominio.localeCompare(b.condominio, 'pt-BR'));
+  return { feitos, amanha, entregas };
+}
+function entLinhasRelatorio(lista){
+  return (lista || []).map(en => en.condominio + (en.resp ? ' (' + en.resp + ')' : '') + ' — ' + [en.semData ? en.semData + ' (sem data prevista)' : ''].concat(en.itens.map(i => i.rot + ' ' + entFmt(i.data).slice(0, 5) + (i.dias === 0 ? ' (HOJE)' : (i.dias === 1 ? ' (amanhã)' : '')))).filter(Boolean).join(' · '));
+}
+function entAtualizarBadge(){
+  const b = document.getElementById('entregasBadge'); if (!b) return;
+  let n = 0; __ent.forEach(r => { n += entResumo(r).atrasadas.length; });
+  b.textContent = n; b.style.display = n ? '' : 'none';
+}
+// ---------- tela ----------
+function entFiltradas(){
+  const q = (document.getElementById('entBusca').value || '').trim().toLowerCase();
+  const fFil = msArr(document.getElementById('entFiltroFilial').value).map(v => normalizeFilialCanonica(v)), fResp = msArr(document.getElementById('entFiltroResp').value), fSit = msArr(document.getElementById('entFiltroSit').value), fEt = msArr(document.getElementById('entFiltroEtapa').value);
+  const ord = { atrasada: 0, andamento: 1, concluida: 2 };
+  return [...__ent.values()].map(rec => ({ rec, r: entResumo(rec) }))
+    .filter(({ rec, r }) => (!q || String(rec.condominio).toLowerCase().includes(q)) && (!fFil.length || fFil.includes(normalizeFilialCanonica(rec.filial))) && (!fResp.length || fResp.includes(rec.responsavel)) && (!fSit.length || fSit.includes(r.situacao)) && (!fEt.length || (r.proxima && fEt.includes(r.proxima.x.k))))
+    .sort((a, b) => ord[a.r.situacao] - ord[b.r.situacao] || (b.r.atrasadas.length - a.r.atrasadas.length) || String(a.r.proxima ? a.r.proxima.e.prevista || '9999' : '9999').localeCompare(String(b.r.proxima ? b.r.proxima.e.prevista || '9999' : '9999')) || String(a.rec.condominio).localeCompare(String(b.rec.condominio), 'pt-BR'));
+}
+function entPrepararFiltros(){
+  document.getElementById('ent-condo-list').innerHTML = entNomesCondominios().map(n => '<option value="' + escapeHtml(n) + '">').join('');
+  const recs = [...__ent.values()];
+  fillSelect('entFiltroFilial', [...new Set(recs.map(r => normalizeFilialCanonica(r.filial)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+  fillSelect('entFiltroResp', [...new Set(listaPessoasParaEscolher().concat(recs.map(r => r.responsavel).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+  ['entBtnNova', 'entBtnImportar'].forEach(i => { const b = document.getElementById(i); if (b) b.style.display = negPodeEditar() ? '' : 'none'; });
+}
+function entCartao(rec, r){
+  const pode = negPodeEditar(), resp = entRespostasDe(rec), prox = r.proxima;
+  const barra = '<div class="en-barra" title="Etapas concluídas: ' + r.feitas + ' de ' + r.total + '">' + r.itens.map(i => '<span class="' + i.sit + '"></span>').join('') + '</div>';
+  const proxTxt = !prox ? '<span style="color:var(--ok);">✔ Todas as etapas concluídas</span>' : (() => { const d = prox.e.prevista ? assistDiasAte(prox.e.prevista) : null; return '<strong>Próxima:</strong> ' + escapeHtml(prox.x.rot) + (prox.e.prevista ? ' · prevista ' + entFmt(prox.e.prevista) + (d < 0 ? ' · <span style="color:var(--critico); font-weight:700;">atrasada há ' + Math.abs(d) + ' dia(s)</span>' : (d === 0 ? ' · <strong>é hoje</strong>' : ' · em ' + d + ' dia(s)')) : ' · sem data prevista'); })();
+  const etapas = r.itens.map(i => {
+    const ico = i.sit === 'concluida' ? '✅' : (i.sit === 'atrasada' ? '⚠️' : (i.sit === 'agendada' ? '📅' : (i.sit === 'na' ? '➖' : '⬜')));
+    const data = i.sit === 'concluida' ? 'feita em ' + entFmt(i.e.realizada) : (i.sit === 'na' ? 'não se aplica' : (i.e.prevista ? (i.sit === 'atrasada' ? 'atrasada · ' : 'prevista ') + entFmt(i.e.prevista) : 'sem data'));
+    return '<div class="en-etapa ' + i.sit + '" data-ent-etapa="' + escapeHtml(rec.id + '|' + i.x.k) + '" title="' + (pode ? 'Clique para atualizar esta etapa' : 'Etapa') + '"><span class="en-ico">' + ico + '</span><span class="en-rot">' + i.x.ico + ' ' + escapeHtml(i.x.rot) + (i.e.obs ? '<div style="font-size:11px; color:var(--text-faint);">' + escapeHtml(String(i.e.obs).slice(0, 80)) + '</div>' : '') + '</span><span class="en-data">' + escapeHtml(data) + '</span></div>';
+  }).join('');
+  const pesq = resp ? '<div class="en-pesq">📝 <strong>Pesquisa depois da entrega:</strong> ' + (resp.n ? resp.n + ' resposta(s) (' + resp.moradores + ' morador(es), ' + resp.sindicos + ' síndico)' + (resp.media !== null ? ' · nota geral média <strong>' + fmtNumBR(resp.media) + '</strong>' : '') : (__entRespCarregadas ? 'nenhuma resposta ainda' : 'carregando...')) + '</div>' : '';
+  const v = rec.vinculos || {}, entregue = rec.etapas.entrega.status === 'Concluída', vc = [];
+  const chipV = (ok, t) => '<span class="en-vinc ' + (ok ? 'ok' : 'erro') + '">' + t + '</span>';
+  if (v.cadastro) vc.push(v.cadastro.erro ? chipV(false, '🏢 Cadastro: não vinculou') : chipV(true, '🏢 Cadastro: ' + (v.cadastro.criado ? 'cadastrado ao concluir' : 'já cadastrado') + (v.cadastro.inativo ? ' (inativo)' : '')));
+  if (v.pesquisa) vc.push(v.pesquisa.erro ? chipV(false, '📝 Pesquisa: não vinculou') : chipV(true, '📝 Pesquisa: ' + (v.pesquisa.ignorada ? 'não se aplica' : (v.pesquisa.aguarda ? 'entra na rodada de ' + mesLabelBR(v.pesquisa.mes) : (v.pesquisa.criada ? 'pendente em ' + mesLabelBR(v.pesquisa.mes) : 'já estava em ' + mesLabelBR(v.pesquisa.mes))))));
+  const vincBloco = (vc.length ? '<div class="en-vincs">' + vc.join('') + '</div>' : '') + ((entregue && pode && (!rec.vinculos || (v.cadastro && v.cadastro.erro) || (v.pesquisa && v.pesquisa.erro))) ? '<div class="en-acoes"><button type="button" class="clearbtn" data-ent-vincular="' + escapeHtml(rec.id) + '" style="border-color:var(--accent); color:var(--accent);">🔗 Vincular ao Cadastro e à Pesquisa</button></div>' : '');
+  const chip = { andamento: 'Em andamento', atrasada: 'Etapa atrasada', concluida: 'Concluída' }[r.situacao];
+  return '<div class="en-card ' + r.situacao + '" data-ent-card="' + escapeHtml(rec.id) + '"><div class="en-topo"><div><div class="en-nome">' + escapeHtml(rec.condominio) + '</div><div class="en-meta">' + escapeHtml(rec.filial || 'Filial não definida') + ' · 👤 ' + escapeHtml(rec.responsavel || 'sem responsável') + (rec.etapas.entrega.realizada && rec.etapas.entrega.status === 'Concluída' ? ' · entregue em ' + entFmt(rec.etapas.entrega.realizada) : (rec.data_entrega ? ' · entrega prevista ' + entFmt(rec.data_entrega) : '')) + '</div></div><span class="en-chip ' + r.situacao + '">' + chip + '</span></div>' +
+    barra + '<div class="en-prox">' + proxTxt + '</div><div class="en-etapas">' + etapas + '</div>' + vincBloco + pesq + (rec.obs ? '<div class="en-meta">📌 ' + escapeHtml(rec.obs) + '</div>' : '') +
+    (pode ? '<div class="en-acoes"><button type="button" class="clearbtn" data-ent-editar="' + escapeHtml(rec.id) + '">✏️ Editar entrega</button><button type="button" class="clearbtn" data-ent-excluir="' + escapeHtml(rec.id) + '" style="border-color:var(--critico); color:var(--critico);">🗑 Excluir</button></div>' : '') + '</div>';
+}
+function entFmtHora(iso){ const d = new Date(iso); return isNaN(d) ? String(iso || '') : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+function fmtNumBR(n){ return n === null || n === undefined ? '—' : (Math.round(n * 10) / 10).toString().replace('.', ','); }
+function renderEntregas(){
+  const lista = entFiltradas(), todos = lista.map(x => x.r);
+  const box = (n, r, cor) => '<div class="stat-box"><div class="snum"' + (cor ? ' style="color:' + cor + ';"' : '') + '>' + n + '</div><div class="slbl">' + r + '</div></div>';
+  const prox7 = lista.filter(({ rec }) => { const e = rec.etapas.entrega; if (!e || e.status === 'Concluída' || e.status === 'Não se aplica') return false; const d = e.prevista ? assistDiasAte(e.prevista) : null; return d !== null && d >= 0 && d <= 7; }).length;
+  const pesq7 = lista.filter(({ rec }) => { const e = rec.etapas.pesquisa; if (!e || e.status === 'Concluída' || e.status === 'Não se aplica' || !e.prevista) return false; return assistDiasAte(e.prevista) <= 7; }).length;
+  document.getElementById('entKpis').innerHTML = box(todos.filter(r => r.situacao !== 'concluida').length, 'Entregas em andamento', '#38bdf8') + box(todos.reduce((a, r) => a + r.atrasadas.length, 0), 'Etapas atrasadas', todos.some(r => r.atrasadas.length) ? 'var(--critico)' : 'var(--ok)') + box(prox7, 'Entregas nos próximos 7 dias', '#f59e0b') + box(pesq7, 'Pesquisas de 30 dias a aplicar (7 dias)', '#a78bfa') + box(todos.filter(r => r.situacao === 'concluida').length, 'Concluídas', 'var(--ok)');
+  document.getElementById('entContagem').textContent = lista.length + ' entrega(s)' + (!__ent.size ? '' : '');
+  document.getElementById('entLista').innerHTML = lista.length ? lista.map(({ rec, r }) => entCartao(rec, r)).join('') : '<p class="empty" style="grid-column:1/-1;">' + (__ent.size ? 'Nenhuma entrega com esses filtros.' : 'Nenhuma entrega cadastrada ainda. Clique em "➕ Nova entrega" para começar o acompanhamento de um condomínio.') + '</p>';
+  entAtualizarBadge();
+}
+async function entAbrirAba(){
+  await entCarregar(); entPrepararFiltros(); renderEntregas();
+  entCarregarRespostas().then(async () => { try{ if (await entSincronizarPesquisas()) entAtualizarBadge(); }catch(e){} if (document.getElementById('tabEntregas').style.display !== 'none') renderEntregas(); });
+}
+function entRolarParaCartao(id){
+  const c = document.querySelector('[data-ent-card="' + id + '"]'); if (!c) return;
+  c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('destaque'); setTimeout(() => c.classList.remove('destaque'), 3500);
+}
+// ---------- janelas ----------
+function entJanela(id, conteudo){
+  let el = document.getElementById(id); if (el) el.remove();
+  el = document.createElement('div'); el.id = id; el.style.cssText = 'position:fixed; inset:0; z-index:9700; background:rgba(3,6,14,.78); display:flex; align-items:center; justify-content:center; padding:16px;';
+  el.innerHTML = '<div style="background:var(--bg-panel); border:1px solid var(--accent); border-radius:14px; width:100%; max-width:560px; max-height:92vh; overflow:auto; padding:20px 22px;">' + conteudo + '</div>';
+  document.body.appendChild(el); return el;
+}
+const entCampo = 'font-size:11px; color:var(--text-faint); font-weight:600;';
+function entAbrirModalEntrega(rec){
+  if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
+  const novo = !rec;
+  const el = entJanela('entModalEntrega', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">' + (novo ? '➕ Nova entrega' : '✏️ Editar entrega') + '</div><button type="button" class="modal-close" id="entMFechar" style="position:static;">×</button></div>' +
+    '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">' +
+    '<label style="grid-column:1 / -1; ' + entCampo + '">Condomínio<input type="text" id="entMCondo" list="ent-condo-list" autocomplete="off" placeholder="Digite o nome do condomínio" style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
+    '<label style="' + entCampo + '">Filial<select id="entMFilial" style="width:100%; margin-top:4px;"><option value="">(definir)</option><option>CEARÁ</option><option>MARANHÃO</option><option>MANAUS</option><option>SECOPI</option></select></label>' +
+    '<label style="' + entCampo + '">Responsável (Sucesso do Cliente)<select id="entMResp" style="width:100%; margin-top:4px;"></select></label>' +
+    '<label style="' + entCampo + '">Dia da entrega (previsto)<input type="date" id="entMData" style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
+    '<label style="display:flex; align-items:center; gap:8px; font-size:12px; align-self:end; padding-bottom:6px;"><input type="checkbox" id="entMSugerir"' + (novo ? ' checked' : '') + '> ' + (novo ? 'Sugerir as datas das etapas' : 'Recalcular as datas das etapas ainda abertas') + '</label>' +
+    '<label style="grid-column:1 / -1; ' + entCampo + '">Observações<textarea id="entMObs" rows="2" style="width:100%; margin-top:4px; box-sizing:border-box; font-family:inherit;"></textarea></label></div>' +
+    '<p style="margin:6px 0 0; font-size:11.5px; color:var(--text-faint);">Datas sugeridas a partir do dia da entrega: reunião 14 dias antes, visita 7 dias antes, token e QR code do GPhone 3 dias antes, e a pesquisa 30 dias depois. Você pode ajustar cada etapa depois.</p>' +
+    '<p id="entMErro" style="display:none; color:var(--critico); font-size:12.5px; margin:8px 0 0;"></p>' +
+    '<div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;"><button type="button" class="logout-btn" id="entMCancelar">Cancelar</button><button type="button" class="login-btn" id="entMSalvar" style="width:auto; margin-top:0; padding:9px 18px;">Salvar</button></div>');
+  const g = id => document.getElementById(id);
+  assistRespOpcoes(g('entMResp'), false, rec ? rec.responsavel : '');
+  if (rec){ g('entMCondo').value = rec.condominio; g('entMFilial').value = ENT_FILIAL_CAD(rec.filial); g('entMData').value = rec.data_entrega || ''; g('entMObs').value = rec.obs || ''; }
+  g('entMCondo').addEventListener('input', () => { const d = dadosCarteiraDoNome(g('entMCondo').value); if (d.filial){ g('entMFilial').value = ENT_FILIAL_CAD(d.filial); g('entMFilial').disabled = true; } else g('entMFilial').disabled = false; if (novo && d.resp && !g('entMResp').value) g('entMResp').value = d.resp; });   // condomínio já cadastrado: a filial vem de lá; novo: você escolhe
+  const fechar = () => el.remove(); g('entMFechar').addEventListener('click', fechar); g('entMCancelar').addEventListener('click', fechar);
+  g('entMSalvar').addEventListener('click', async ev => {
+    const b = ev.currentTarget, erro = t => { g('entMErro').textContent = t; g('entMErro').style.display = 'block'; };
+    const nome = g('entMCondo').value.trim(), resp = g('entMResp').value, data = g('entMData').value;
+    if (!nome) return erro('Informe o condomínio.');
+    if (!resp) return erro('Escolha o responsável pela entrega.');
+    b.disabled = true; b.textContent = 'Salvando...';
+    try{
+      const d = dadosCarteiraDoNome(nome), filial = d.filial || g('entMFilial').value || (rec && rec.filial) || '', sugerir = g('entMSugerir').checked;
+      if (novo){
+        const r = entNovoRegistro({ condominio: nome, filial, responsavel: resp, data_entrega: data, sugerir, obs: g('entMObs').value.trim() });
+        await entGravar(r); logActivity('criou', 'entrega', nome, resp);
+      } else {
+        await entAtualizar(rec.id, r => {
+          r.condominio = nome; r.filial = filial; r.responsavel = resp; r.obs = g('entMObs').value.trim();
+          const mudouData = (r.data_entrega || '') !== data; r.data_entrega = data;
+          if (data && (sugerir || mudouData)) ENT_ETAPAS.forEach(x => { const e = r.etapas[x.k]; if (e.status === 'Concluída' || e.status === 'Não se aplica') return; if (x.k === 'pesquisa' && r.etapas.entrega.status === 'Concluída' && r.etapas.entrega.realizada) e.prevista = assistSomaDias(r.etapas.entrega.realizada, 30); else if (sugerir) e.prevista = assistSomaDias(data, x.dias); else if (x.k === 'entrega') e.prevista = data; });
+        }, 'Dados da entrega alterados');
+      }
+      fechar(); entPrepararFiltros(); renderEntregas(); try{ assistRecalcular(); }catch(e){}
+    }catch(e){ b.disabled = false; b.textContent = 'Salvar'; erro('Não consegui salvar: ' + errTxt(e)); }
+  });
+}
+function entAbrirModalEtapa(rec, k){
+  const x = ENT_ETAPAS.find(e => e.k === k), e = rec.etapas[k] || {}, pode = negPodeEditar();
+  const resp = k === 'pesquisa' ? entRespostasDe(rec) : null;
+  const el = entJanela('entModalEtapa', '<div style="display:flex; justify-content:space-between; gap:10px;"><div><div style="font-size:17px; font-weight:800;">' + x.ico + ' ' + escapeHtml(x.rot) + '</div><div style="font-size:12.5px; color:var(--text-faint); margin-top:2px;">' + escapeHtml(rec.condominio) + (rec.filial ? ' · ' + escapeHtml(rec.filial) : '') + ' · 👤 ' + escapeHtml(rec.responsavel || '') + '</div></div><button type="button" class="modal-close" id="entEFechar" style="position:static;">×</button></div>' +
+    (pode ? '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;"><label style="' + entCampo + '">Situação<select id="entESt" style="width:100%; margin-top:4px;">' + ENT_STATUS.map(st => '<option>' + st + '</option>').join('') + '</select></label><span></span>' +
+      '<label style="' + entCampo + '">Data prevista<input type="date" id="entEPrev" style="width:100%; margin-top:4px; box-sizing:border-box;"></label><label style="' + entCampo + '">Data em que foi feita<input type="date" id="entEReal" style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
+      '<label style="grid-column:1 / -1; ' + entCampo + '">Observação<textarea id="entEObs" rows="3" style="width:100%; margin-top:4px; box-sizing:border-box; font-family:inherit;" placeholder="O que foi combinado, quem participou, pendências..."></textarea></label></div>' +
+      (k === 'entrega' ? '<label style="display:flex; gap:8px; align-items:flex-start; font-size:12.5px; margin-top:10px;"><input type="checkbox" id="entEVincular" style="margin-top:3px;" ' + (rec.vinculos ? '' : 'checked') + '> <span>Ao concluir, <strong>cadastrar o condomínio no Cadastro de Condomínios</strong> (se ainda não estiver) e <strong>incluir na Pesquisa</strong>.<br><span style="color:var(--text-faint); font-size:11.5px;">A pesquisa de satisfação é marcada para 30 dias depois do dia da entrega.</span></span></label>' : '') : '<p style="color:var(--text-faint); font-size:12.5px;">Seu perfil só consulta.</p>') +
+    (resp ? '<div class="en-pesq" style="margin-top:10px;">📝 Respostas dos formulários QR depois da entrega: ' + (resp.n ? '<strong>' + resp.n + '</strong> (' + resp.moradores + ' morador(es), ' + resp.sindicos + ' síndico)' + (resp.media !== null ? ' · nota geral média <strong>' + fmtNumBR(resp.media) + '</strong>' : '') : 'nenhuma ainda') + '. Para gerar o QR code e os links da pesquisa, use a aba <strong>Formulários QR</strong>.</div>' : '') +
+    '<p id="entEErro" style="display:none; color:var(--critico); font-size:12.5px; margin:8px 0 0;"></p>' +
+    (pode ? '<div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px;"><button type="button" class="clearbtn" id="entEHoje" style="border-color:var(--ok); color:var(--ok);">✔ Concluir hoje</button><button type="button" class="login-btn" id="entESalvar" style="width:auto; margin-top:0; padding:9px 18px;">Salvar</button></div>' : '') +
+    ((rec.historico || []).filter(h => h.etapa === k).length ? '<div style="font-weight:700; font-size:13px; margin:14px 0 2px;">Histórico desta etapa</div>' + rec.historico.filter(h => h.etapa === k).slice().reverse().map(h => '<div style="font-size:12px; padding:5px 0; border-bottom:1px solid var(--line);">' + escapeHtml(entFmtHora(h.em)) + ' · ' + escapeHtml(h.por || '') + ' · ' + escapeHtml(h.texto || '') + '</div>').join('') : ''));
+  document.getElementById('entEFechar').addEventListener('click', () => el.remove());
+  if (!pode) return;
+  const g = id => document.getElementById(id);
+  g('entESt').value = e.status || 'Pendente'; g('entEPrev').value = e.prevista || ''; g('entEReal').value = e.realizada || ''; g('entEObs').value = e.obs || '';
+  const salvar = async (concluirHoje) => {
+    const b = g('entESalvar'); b.disabled = true; g('entEHoje').disabled = true;
+    let st = g('entESt').value, prev = g('entEPrev').value, real = g('entEReal').value; const obs = g('entEObs').value.trim();
+    if (concluirHoje){ st = 'Concluída'; real = entHoje(); }
+    if (st === 'Concluída' && !real) real = entHoje();
+    if (st !== 'Concluída') real = '';
+    try{
+      await entAtualizar(rec.id, r => {
+        const et = r.etapas[k], antes = et.status;
+        Object.assign(et, { status: st, prevista: prev, realizada: real, obs });
+        if (k === 'entrega' && st === 'Concluída'){ r.data_entrega = real; const p = r.etapas.pesquisa; if (p.status !== 'Concluída' && p.status !== 'Não se aplica') p.prevista = assistSomaDias(real, 30); }
+        r.historico = (r.historico || []).concat([{ em: new Date().toISOString(), por: assistUsuario(), etapa: k, texto: x.rot + ': ' + antes + ' → ' + st + (real ? ' (' + entFmt(real) + ')' : '') }]).slice(-120);
+      });
+      logActivity('atualizou', 'entrega', rec.condominio, x.rot + ': ' + st);
+      let resumo = null;
+      if (k === 'entrega' && st === 'Concluída' && g('entEVincular') && g('entEVincular').checked){ try{ resumo = await entVincular(__ent.get(String(rec.id)) || rec); }catch(er){ resumo = ['Não consegui fazer o vínculo: ' + errTxt(er)]; } }
+      el.remove(); renderEntregas(); try{ assistRecalcular(); }catch(e){}
+      if (resumo) alert('Entrega concluída.\n\n' + resumo.join('\n\n'));
+    }catch(er){ b.disabled = false; g('entEHoje').disabled = false; g('entEErro').textContent = 'Não consegui salvar: ' + errTxt(er); g('entEErro').style.display = 'block'; }
+  };
+  g('entESalvar').addEventListener('click', () => salvar(false)); g('entEHoje').addEventListener('click', () => salvar(true));
+}
+async function entExcluir(rec){
+  if (!negPodeEditar()) return;
+  if (!confirm('Excluir a entrega de ' + rec.condominio + '?\n\nAs etapas e o histórico dela saem do acompanhamento. Não dá para desfazer.')) return;
+  try{
+    const { error } = await sb.from('configuracoes_sistema').delete().eq('chave', 'entrega_' + rec.id); if (error) throw error;
+    __ent.delete(String(rec.id)); logActivity('excluiu', 'entrega', rec.condominio, '');
+    entPrepararFiltros(); renderEntregas(); try{ assistRecalcular(); }catch(e){}
+  }catch(e){ alert('Não consegui excluir: ' + errTxt(e)); }
+}
+document.getElementById('entLista').addEventListener('click', ev => {
+  const et = ev.target.closest('[data-ent-etapa]'), ed = ev.target.closest('[data-ent-editar]'), ex = ev.target.closest('[data-ent-excluir]'), vi = ev.target.closest('[data-ent-vincular]');
+  if (vi){ const rec = __ent.get(vi.getAttribute('data-ent-vincular')); if (rec){ vi.disabled = true; vi.textContent = 'Vinculando...'; entVincular(rec).then(l => { renderEntregas(); alert(l.join('\n\n')); }).catch(e => { renderEntregas(); alert('Não consegui vincular: ' + errTxt(e)); }); } }
+  if (et){ const [id, k] = et.getAttribute('data-ent-etapa').split('|'), rec = __ent.get(id); if (rec) entAbrirModalEtapa(rec, k); }
+  if (ed){ const rec = __ent.get(ed.getAttribute('data-ent-editar')); if (rec) entAbrirModalEntrega(rec); }
+  if (ex){ const rec = __ent.get(ex.getAttribute('data-ent-excluir')); if (rec) entExcluir(rec); }
+});
+// ---------- Importar lista de entregas (colar texto: "Condomínio - data") ----------
+function entParseDatas(txt){
+  const hoje = entHoje(), out = [];
+  String(txt || '').replace(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/g, (m, d, mo, a) => {
+    d = +d; mo = +mo; if (mo < 1 || mo > 12 || d < 1 || d > 31) return m;
+    let ano = a ? (+a < 100 ? 2000 + +a : +a) : +hoje.slice(0, 4);
+    let iso = ano + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    if (!a && assistDiasAte(iso) < -60) iso = (ano + 1) + iso.slice(4);   // sem ano e já passou há muito tempo: é do ano que vem
+    out.push(iso); return m;
+  });
+  return out;
+}
+function entAcharCondominio(txt){
+  const ta = pqTokensNome(txt); if (!ta.length) return '';
+  const cands = entNomesCondominios().map(n => ({ n, t: pqTokensNome(n) })).filter(c => ta.every(t => c.t.includes(t)));
+  cands.sort((a, b) => (a.t.length - b.t.length) || a.n.localeCompare(b.n, 'pt-BR'));
+  return cands.length ? cands[0].n : '';
+}
+function entLerLista(texto){
+  return String(texto || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.+?)\s*(?:[-–—:])\s+(.*)$/), nomeBruto = (m ? m[1] : l).trim(), resto = m ? m[2].trim() : '';
+    const datas = entParseDatas(resto), data = datas.length ? datas.slice().sort().pop() : '';   // duas datas ("27/11 ou 30/11"): fica a mais tarde e avisa na observação
+    const sobra = resto.replace(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/g, '').replace(/\b(ou|e|dia)\b/gi, ' ').split('.').filter(f => !/implanta[cç][aã]o/i.test(f)).join('.').replace(/[\s.,;-]+$/, '').replace(/\s+/g, ' ').trim();
+    const obs = [datas.length > 1 ? 'Data a confirmar: ' + datas.map(entFmt).join(' ou ') : '', sobra].filter(Boolean).join(' · ');
+    const oficial = entAcharCondominio(nomeBruto);
+    return { bruto: nomeBruto, nome: oficial || nomeBruto, achou: !!oficial, data, obs };
+  });
+}
+function entAbrirImportar(){
+  if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
+  const el = entJanela('entModalImportar', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📥 Importar lista de entregas</div><button type="button" class="modal-close" id="entIFechar" style="position:static;">×</button></div>' +
+    '<p style="margin:8px 0; font-size:12.5px; color:var(--text-faint);">Cole uma linha por condomínio, no formato <strong>Nome - data</strong>. Exemplo:<br><em>Santa Helena - 27/11 ou 30/11<br>Toronto - 22/12<br>Milton Vieira - 7/1/27<br>Marbello - Ainda não teve reunião de alinhamento</em></p>' +
+    '<textarea id="entITexto" rows="6" style="width:100%; box-sizing:border-box; font-family:inherit;" placeholder="Cole aqui a lista..."></textarea>' +
+    '<div style="display:flex; gap:8px; margin-top:8px;"><button type="button" class="login-btn" id="entILer" style="width:auto; margin:0; padding:9px 16px;">Ler lista</button></div>' +
+    '<div id="entIPrevia" style="margin-top:12px;"></div>');
+  el.firstElementChild.style.maxWidth = '980px';
+  const g = id => document.getElementById(id);
+  g('entIFechar').addEventListener('click', () => el.remove());
+  g('entILer').addEventListener('click', () => {
+    const linhas = entLerLista(g('entITexto').value);
+    if (!linhas.length){ g('entIPrevia').innerHTML = '<p style="color:var(--critico); font-size:12.5px;">Cole pelo menos uma linha.</p>'; return; }
+    const emAberto = new Set([...__ent.values()].filter(r => entResumo(r).situacao !== 'concluida').map(r => normalizeNomeCondo(r.condominio)));
+    g('entIPrevia').innerHTML = '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th></th><th style="text-align:left;">Condomínio (digite para buscar)</th><th>Filial</th><th>Responsável</th><th>Dia da entrega</th><th>Sugerir datas das etapas</th><th style="text-align:left;">Observação</th></tr></thead><tbody>' +
+      linhas.map((l, i) => { const dup = emAberto.has(normalizeNomeCondo(l.nome)), sug = l.data && assistDiasAte(l.data) >= 10;
+        return '<tr data-i="' + i + '"><td><input type="checkbox" class="entIInc"' + (dup ? '' : ' checked') + '></td><td style="text-align:left; min-width:230px;"><input type="text" class="entINome" list="ent-condo-list" value="' + escapeHtml(l.nome) + '" style="width:100%; box-sizing:border-box;" autocomplete="off"><div class="entIAviso" style="font-size:11px; margin-top:2px; color:' + (dup ? 'var(--critico)' : (l.achou ? 'var(--ok)' : '#f59e0b')) + ';">' + (dup ? 'já existe uma entrega em andamento deste condomínio' : (l.achou ? 'encontrado no Cadastro' : 'não está no Cadastro: será cadastrado ao concluir a entrega (escolha a filial)')) + '</div></td>' +
+        '<td><select class="entIFilial"><option value="">(definir)</option><option>CEARÁ</option><option>MARANHÃO</option><option>MANAUS</option><option>SECOPI</option></select></td><td><select class="entIResp"></select></td><td><input type="date" class="entIData" value="' + escapeHtml(l.data) + '"></td><td style="text-align:center;"><input type="checkbox" class="entISug"' + (sug ? ' checked' : '') + '></td><td style="text-align:left;"><input type="text" class="entIObs" value="' + escapeHtml(l.obs) + '" style="width:100%; box-sizing:border-box; min-width:200px;"></td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0;">As datas sugeridas (reunião 14 dias antes, visita 7 dias antes, token e QR code 3 dias antes, pesquisa 30 dias depois) só valem para entregas ainda distantes. Quando a entrega é hoje ou está muito perto, deixe desmarcado e atualize cada etapa conforme for acontecendo.</p>' +
+      '<p id="entIErro" style="display:none; color:var(--critico); font-size:12.5px;"></p><div style="display:flex; gap:8px; justify-content:flex-end;"><button type="button" class="logout-btn" id="entICancelar">Cancelar</button><button type="button" class="login-btn" id="entICriar" style="width:auto; margin:0; padding:9px 18px;">Criar entregas</button></div>';
+    g('entIPrevia').querySelectorAll('tr[data-i]').forEach(tr => {
+      const nome = tr.querySelector('.entINome'), fil = tr.querySelector('.entIFilial'), resp = tr.querySelector('.entIResp'), aviso = tr.querySelector('.entIAviso');
+      assistRespOpcoes(resp, false, '');
+      const aplicar = () => { const d = dadosCarteiraDoNome(nome.value); if (d.filial){ fil.value = ENT_FILIAL_CAD(d.filial); fil.disabled = true; } else fil.disabled = false; if (d.resp) resp.value = d.resp; };
+      nome.addEventListener('input', () => { aplicar(); const ok = entNomesCondominios().some(n => normalizeNomeCondo(n) === normalizeNomeCondo(nome.value)); aviso.style.color = ok ? 'var(--ok)' : '#f59e0b'; aviso.textContent = ok ? 'encontrado no Cadastro' : 'não está no Cadastro: será cadastrado ao concluir a entrega (escolha a filial)'; });
+      aplicar();
+    });
+    g('entICancelar').addEventListener('click', () => el.remove());
+    g('entICriar').addEventListener('click', async ev => {
+      const b = ev.currentTarget, erro = t => { g('entIErro').textContent = t; g('entIErro').style.display = 'block'; };
+      const linhasSel = [...g('entIPrevia').querySelectorAll('tr[data-i]')].filter(tr => tr.querySelector('.entIInc').checked);
+      if (!linhasSel.length) return erro('Marque pelo menos um condomínio.');
+      const dados = linhasSel.map(tr => ({ nome: tr.querySelector('.entINome').value.trim(), filial: tr.querySelector('.entIFilial').value || (dadosCarteiraDoNome(tr.querySelector('.entINome').value).filial || ''), resp: tr.querySelector('.entIResp').value, data: tr.querySelector('.entIData').value, sug: tr.querySelector('.entISug').checked, obs: tr.querySelector('.entIObs').value.trim() }));
+      const faltaResp = dados.find(d => !d.resp), semNome = dados.find(d => !d.nome);
+      if (semNome) return erro('Tem uma linha sem o nome do condomínio.');
+      if (faltaResp) return erro('Escolha o responsável de "' + faltaResp.nome + '".');
+      b.disabled = true; b.textContent = 'Criando...';
+      try{
+        for (const d of dados){ const r = entNovoRegistro({ condominio: d.nome, filial: d.filial, responsavel: d.resp, data_entrega: d.data, sugerir: d.sug, obs: d.obs }); r.historico[0].texto = 'Entrega criada pela importação da lista'; await entGravar(r); logActivity('criou', 'entrega', d.nome, d.resp); }
+        el.remove(); entPrepararFiltros(); renderEntregas(); try{ assistRecalcular(); }catch(e){}
+        alert(dados.length + ' entrega(s) criada(s). As etapas começam como "Pendente": abra cada cartão e atualize conforme o andamento.');
+      }catch(e){ b.disabled = false; b.textContent = 'Criar entregas'; erro('Não consegui criar: ' + errTxt(e)); }
+    });
+  });
+}
+document.getElementById('entBtnImportar').addEventListener('click', entAbrirImportar);
+document.getElementById('entBtnNova').addEventListener('click', () => entAbrirModalEntrega(null));
+// carrega as entregas logo depois do login, para o selo da aba e os alertas já aparecerem
+(function(){ const original = window.showApp; if (typeof original !== 'function') return; window.showApp = function(){ const r = original.apply(this, arguments); setTimeout(() => { try{ entCarregar().then(() => { try{ assistRecalcular(); }catch(e){} }); }catch(e){} }, 1500); return r; }; })();
+document.getElementById('entBtnAtualizar').addEventListener('click', async () => { await entCarregar(); entPrepararFiltros(); renderEntregas(); entCarregarRespostas().then(renderEntregas); });
+['entBusca', 'entFiltroFilial', 'entFiltroResp', 'entFiltroSit', 'entFiltroEtapa'].forEach(id => { const el = document.getElementById(id); el.addEventListener('input', renderEntregas); el.addEventListener('change', renderEntregas); });
 </script>
 <style id="estiloCelular">
 /* ==========================================================================
