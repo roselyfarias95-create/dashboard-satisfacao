@@ -1784,7 +1784,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v219 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v220 (2026-10-18) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -3308,7 +3308,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div class="rc-controles">
         <label>Responsável <select id="asFiltroResp" class="filter-select"></select></label>
         <label>Tipo <select id="asFiltroTipo" class="filter-select">
-          <option value="">Todos</option><option value="os">O.S. e demandas</option><option value="pend">Pendências</option><option value="nota">Avaliações baixas</option><option value="inc">Incidentes</option><option value="pos">Contato pós-obra</option><option value="ent">Entregas</option>
+          <option value="">Todos</option><option value="os">O.S. e demandas</option><option value="pend">Pendências</option><option value="tec">Cobrar a técnica</option><option value="nota">Avaliações baixas</option><option value="inc">Incidentes</option><option value="pos">Contato pós-obra</option><option value="ent">Entregas</option>
         </select></label>
         <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="asOcultarAcomp"> Esconder os que já têm acompanhamento</label>
         <button type="button" class="clearbtn" id="asRecarregar">↻ Atualizar</button>
@@ -9940,7 +9940,35 @@ function assistEhOS(d){
   return d.tipo === 'Técnica' || /\bO\.\s?S\.?(?!\w)/i.test(t) || /\bOS\b/.test(t) || /ordem(?:ns)? de servi[cç]o/i.test(t);
 }
 const assistPrioOrdem = { 'Alta': 0, 'Média': 1, 'Baixa': 2 };
-const assistGrupoRotulo = { os: 'O.S. / demanda', pend: 'Pendência', inc: 'Incidente', nota: 'Avaliação baixa', pos: 'Contato pós-obra', ent: 'Entrega', man: 'Manual' };
+const assistGrupoRotulo = { os: 'O.S. / demanda', pend: 'Pendência', inc: 'Incidente', nota: 'Avaliação baixa', pos: 'Contato pós-obra', ent: 'Entrega', tec: 'Cobrar a técnica', man: 'Manual' };
+// Pedidos que dependem da técnica (ou de assinatura) e precisam de cobrança. 'assinado' = data em que o contrato foi assinado (os dias de espera são calculados todo dia).
+const COBTEC_PEDIDOS = [
+  { condo: 'COND. JARDIM BOTÂNICO II', pedido: '62.850', assinado: '2026-09-02' },
+  { condo: 'COND. PORTA ROMANA', pedido: '62.873', assinado: '2026-09-04' },
+  { condo: 'COND. ED. GUILHERME ROCHA', pedido: '63.513', assinado: '2026-09-23' },
+  { condo: 'COND. DOS ANJOS CORREIA', pedido: '63.401', assinado: '2026-10-09' },
+  { condo: 'COND. ST. MARCOS', pedido: '63.978', assinado: '2026-10-13' },
+  { condo: 'COND. SATURNO', pedido: '61.844', assinado: '2026-10-27', pend: 'Pendente assinatura do Sr. Giuliano' },
+  { condo: 'COND. GRANLARA RESIDENCE', pedido: '', assinado: '2026-10-29', pend: 'Pendente assinatura do Sr. Giuliano' },
+  { condo: 'COND. BENE VII', pedido: '63.856', assinado: '2026-11-18', pend: 'Pendente assinatura do Sr. Giuliano' },
+  { condo: 'COND. ALÍPIO BASTOS', pedido: '64.976 / Armário: pedido 65.702', assinado: '2026-11-18', pend: 'Pendente assinatura do Sr. Giuliano' },
+  { condo: 'COND. VITÓRIA PARK', pedido: '62.246', assinado: '', pend: 'Pendente assinatura do Sr. Giuliano e Rodrigo' },
+  { condo: 'COND. NATÉRCIA RIOS', pedido: '65.049', assinado: '', pend: 'Pendente assinatura do Sr. Giuliano' },
+  { condo: 'COND. BIENE', pedido: '65.171', assinado: '', pend: 'Pendente assinatura do Sr. Giuliano' }
+];
+function cobtecAlertas(){
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  return COBTEC_PEDIDOS.map(p => {
+    const dt = p.assinado ? new Date(p.assinado + 'T00:00:00') : null;
+    const dias = dt ? Math.round((hoje - dt) / 86400000) : null;
+    const pr = dias === null ? 'Baixa' : (dias >= 45 ? 'Alta' : (dias >= 14 ? 'Média' : 'Baixa'));
+    const dm = dt ? String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') : '';
+    return { grupo: 'tec', chave: 'tec:' + normalizeNomeCondo(p.condo) + ':' + (p.pedido || 'sem-pedido'), tipo: 'cobrar_tecnica', prioridade: pr,
+      titulo: 'Cobrar a técnica: ' + (p.pedido ? 'pedido ' + p.pedido : 'pedido não informado') + (dias !== null ? ' · ' + dias + ' dia(s) de espera' : ''),
+      detalhe: (dm ? 'Assinado em ' + dm : 'Sem data de assinatura') + ' · cobrar andamento e previsão de execução' + (p.pend ? ' · ' + p.pend : ''),
+      condominio: p.condo, filial: '', peso: dias === null ? 1 : Math.min(9, 3 + Math.floor(dias / 15)) };
+  });
+}
 
 function assistGerarAlertas(){
   const out = [];
@@ -10000,6 +10028,8 @@ function assistGerarAlertas(){
   }catch(e){ console.warn('Alertas pós-obra:', e); }
   // 3c) entregas de condomínios: etapas do acompanhamento que vencem hoje ou já venceram
   try{ if (typeof entAlertas === 'function') entAlertas().forEach(a => add(a)); }catch(e){ console.warn('Alertas das entregas:', errTxt(e)); }
+  // 3d) pedidos para cobrar da técnica
+  try{ cobtecAlertas().forEach(a => add(a)); }catch(e){ console.warn('Alertas de cobrança à técnica:', errTxt(e)); }
   // 4) clientes com as últimas avaliações baixas (3 meses mais recentes), sem repetir quem já tem pendência
   const porCondo = new Map();
   mesesDados.slice(0, 3).forEach(m => itensDoMesDeduplicados(m).forEach(d => {
@@ -27851,7 +27881,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v219';
+const APP_BUILD = 'v220';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
