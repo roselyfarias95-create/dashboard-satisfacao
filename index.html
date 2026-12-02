@@ -1784,7 +1784,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v215 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v219 (2026-10-18) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -2700,7 +2700,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       </div>
       <p class="rc-nota" id="renovPdContagem" style="margin:0 0 8px;"></p>
       <div class="checklist-table-wrap"><table class="checklist-table"><thead><tr>
-        <th style="text-align:left;">Condomínio</th><th>Filial</th><th>Responsável</th><th>Negociação</th><th>Aguardando a diretoria</th><th>Tempo renovado</th><th>Nova data de vencimento</th><th>Observação</th><th>Ações</th>
+        <th style="text-align:left;">Condomínio</th><th>Filial</th><th>Responsável</th><th>Negociação</th><th>Aguardando a diretoria</th><th>Nº do pedido</th><th>Tempo renovado</th><th>Nova data de vencimento</th><th>Observação</th><th>Ações</th>
       </tr></thead><tbody id="renovPdBody"></tbody></table></div>
     </div>
 
@@ -2742,6 +2742,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
               <th>Data Negociação</th>
               <th>Responsável</th>
               <th>Status</th>
+              <th>Nº do Pedido</th>
               <th>Nova Data de Vencimento</th>
               <th>Tempo Renovado</th>
               <th>Valor do Custo</th>
@@ -2750,7 +2751,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
             </tr>
           </thead>
           <tbody id="renovRenovadosBody">
-            <tr><td colspan="9" class="empty">Nenhum contrato renovado ainda.</td></tr>
+            <tr><td colspan="11" class="empty">Nenhum contrato renovado ainda.</td></tr>
           </tbody>
         </table>
       </div>
@@ -10081,7 +10082,12 @@ function assistPiorou(al, ac){
   if (!isNaN(nA) && !isNaN(nC) && nA < nC) return true;
   return al.prioridade === 'Alta' && !!ac.prioridade && ac.prioridade !== 'Alta';
 }
-function assistAlertaTratado(al){ const ac = assistAcompDaChave(al.chave); return !!(ac && ac.situacao === 'Concluído' && !assistPiorou(al, ac)); }
+const ASSIST_DIAS_RETORNO = 15;   // alerta concluído volta para a lista depois de tantos dias, se continuar ativo
+function assistConclusaoVencida(ac){
+  const t = Date.parse(ac && (ac.concluido_em || ac.atualizado_em)); if (isNaN(t)) return false;
+  return (Date.now() - t) >= ASSIST_DIAS_RETORNO * 86400000;
+}
+function assistAlertaTratado(al){ const ac = assistAcompDaChave(al.chave); return !!(ac && ac.situacao === 'Concluído' && !assistPiorou(al, ac) && !(al.grupo !== 'nota' && assistConclusaoVencida(ac))); }   // só volta após 15 dias o que é pendência em aberto (O.S., demanda, incidente...); nota baixa não é pendência e só volta se piorar
 // ----- Dispensar alerta: sai das prioridades, da agenda e das contagens; só volta se piorar ou quando chegar a pesquisa de outro mês -----
 const ASSIST_DISP_CHAVE = 'assist_alertas_dispensados';
 let __assistDispensados = new Map();
@@ -10185,7 +10191,7 @@ function assistBlocoAcomp(a, alerta){
   const dtOk = ok && a.concluido_em ? ' em ' + String(a.concluido_em).slice(8, 10) + '/' + String(a.concluido_em).slice(5, 7) : '';
   return '<div class="as-acomp' + (ok ? ' as-acomp-ok' : '') + '"><strong>' + (ok ? '✔ Acompanhamento concluído' + dtOk : 'Acompanhamento:') + '</strong> ' + (ok ? '' : escapeHtml(a.situacao)) + (a.responsavel ? (ok ? '· ' : ' · ') + escapeHtml(a.responsavel) : '') +
     (c ? ' · <span class="as-tag as-tag-cob" style="' + (c.dias <= 0 ? 'background:rgba(239,68,68,.18); color:var(--critico);' : '') + '">' + escapeHtml(c.txt) + '</span>' : '') +
-    (a.providencia ? '<br>Providência: ' + escapeHtml(rcCortar(a.providencia, 160)) : '') + (ok ? (alerta && assistPiorou(alerta, a) ? '<br><span style="color:var(--critico);">⚠ A situação piorou depois que você concluiu (' + escapeHtml(String(a.titulo || '').replace('Avaliação baixa: ', '')) + ' → ' + escapeHtml(String(alerta.titulo || '').replace('Avaliação baixa: ', '')) + '). Volte a acompanhar.</span>' : '<br><span style="color:var(--atencao, #f59e0b);">⚠ O alerta continua ativo, por isso o condomínio segue na lista.</span>') : '') + '</div>';
+    (a.providencia ? '<br>Providência: ' + escapeHtml(rcCortar(a.providencia, 160)) : '') + (ok ? (alerta && assistPiorou(alerta, a) ? '<br><span style="color:var(--critico);">⚠ A situação piorou depois que você concluiu (' + escapeHtml(String(a.titulo || '').replace('Avaliação baixa: ', '')) + ' → ' + escapeHtml(String(alerta.titulo || '').replace('Avaliação baixa: ', '')) + '). Volte a acompanhar.</span>' : '<br><span style="color:var(--atencao, #f59e0b);">⚠ O dado de origem ainda aparece como alerta; pendências ainda abertas voltam depois de 15 dias da conclusão; nota baixa só volta se piorar.</span>') : '') + '</div>';
 }
 function assistRenderPrioridades(){
   const resp = document.getElementById('asFiltroResp').value, tipo = document.getElementById('asFiltroTipo').value, ocultar = document.getElementById('asOcultarAcomp').checked;
@@ -10217,7 +10223,8 @@ function assistRenderPrioridades(){
     (lista.length ? lista.map((a, i) => cartao(a, i)).join('') : ((repetidas || tratados.length) ? '' : '<p class="empty" style="margin-top:18px;">Nenhuma prioridade com esses filtros. ✅</p>')) +
     (!lista.length && tratados.length && !repetidas ? '<p class="empty" style="margin-top:18px;">Nenhuma prioridade pendente. ✅ Os concluídos estão logo abaixo.</p>' : '') +
     (!lista.length && !tratados.length && !repetidas && dispensados.length ? '<p class="empty" style="margin-top:18px;">Nenhuma prioridade pendente. ✅</p>' : '') +
-    (tratados.length ? '<details id="asConcluidosBox" style="margin-top:18px;"' + (window.__asConcluidosAberto ? ' open' : '') + ' ontoggle="window.__asConcluidosAberto = this.open"><summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--atencao, #f59e0b); padding:8px 2px;">✔ Concluídos com alerta ainda ativo (' + tratados.length + ')</summary><p class="rc-nota" style="margin:2px 0 10px;">O acompanhamento foi concluído, mas a nota continua baixa nos dados. Eles voltam para a lista principal só se a situação piorar.</p>' + tratados.map((a, k) => cartao(a, lista.length + k)).join('') + '</details>' : '') +
+    (tratados.length && !window.__asMostrarConcl ? '<p class="rc-nota" style="margin:14px 0 0;">✔ ' + tratados.length + ' acompanhamento(s) concluído(s) ocultado(s) da lista. <a href="#" style="color:#a78bfa;" onclick="window.__asMostrarConcl = true; assistRenderPrioridades(); return false;">Mostrar</a></p>' : '') +
+    (tratados.length && window.__asMostrarConcl ? '<details id="asConcluidosBox" open style="margin-top:18px;"><summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--atencao, #f59e0b); padding:8px 2px;">✔ Concluídos (' + tratados.length + ')</summary><p class="rc-nota" style="margin:2px 0 10px;">Já concluídos por você. Voltam se a situação piorar, ou depois de 15 dias se a pendência ainda estiver aberta. <a href="#" style="color:#a78bfa;" onclick="window.__asMostrarConcl = false; assistRenderPrioridades(); return false;">Ocultar</a></p>' + tratados.map((a, k) => cartao(a, lista.length + k)).join('') + '</details>' : '') +
     (dispensados.length ? '<details id="asDispensadosBox" style="margin-top:14px;"' + (window.__asDispensadosAberto ? ' open' : '') + ' ontoggle="window.__asDispensadosAberto = this.open"><summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--text-faint); padding:8px 2px;">🗂 Dispensados (' + dispensados.length + ')</summary><p class="rc-nota" style="margin:2px 0 10px;">Alertas que você dispensou. Voltam sozinhos se piorarem ou quando chegar a pesquisa de outro mês, ou quando você restaurar.</p>' + dispensados.map(a => { const d = __assistDispensados.get(a.chave) || {}; return '<div class="as-card" style="opacity:.85;"><div class="as-topo"><div style="min-width:0; flex:1;"><div class="as-tit">' + escapeHtml(a.titulo) + '</div><div class="as-sub"><strong>' + escapeHtml(a.condominio || '—') + '</strong>' + (a.filial ? ' · ' + escapeHtml(a.filial) : '') + '<br>Dispensado por ' + escapeHtml(d.por || '—') + (d.em ? ' em ' + String(d.em).slice(8, 10) + '/' + String(d.em).slice(5, 7) : '') + (d.motivo ? ' · ' + escapeHtml(d.motivo) : '') + '</div></div><div class="as-acoes">' + (assistPodeEditar() ? '<button type="button" class="clearbtn" data-as-restaurar="' + escapeHtml(a.chave) + '">↩ Restaurar</button>' : '') + '</div></div></div>'; }).join('') + '</details>' : '');
 }
 function assistCartaoAcomp(a){
@@ -10348,7 +10355,7 @@ async function assistSalvarDoModal(concluir){
   if (!concluir && situacao !== 'Concluído' && !proxima){ erro.textContent = 'Defina a data da próxima cobrança.'; erro.style.display = 'block'; return; }
   const anterior = st.registro || {};
   const mudou = !st.registro || anterior.situacao !== situacao || (anterior.providencia || '') !== providencia || String(anterior.proxima_cobranca || '').slice(0, 10) !== String(proxima || '') || anterior.responsavel !== responsavel;
-  Object.assign(reg, { responsavel, situacao, prioridade, providencia, proxima_cobranca: proxima, concluido_em: situacao === 'Concluído' ? (reg.concluido_em || new Date().toISOString()) : null });
+  Object.assign(reg, { responsavel, situacao, prioridade, providencia, proxima_cobranca: proxima, concluido_em: situacao === 'Concluído' ? ((reg.situacao === 'Concluído' && reg.concluido_em && !assistConclusaoVencida(reg)) ? reg.concluido_em : new Date().toISOString()) : null });
   if (situacao === 'Concluído' && st.alerta && !(st.registro && st.registro.situacao === 'Concluído')){ reg.titulo = st.alerta.titulo; reg.detalhe = st.alerta.detalhe; reg.prioridade = st.alerta.prioridade; }   // base para saber se piorou depois
   if (mudou){
     reg.historico = (reg.historico || []).concat([{ em: new Date().toISOString(), por: assistUsuario(), situacao, texto: (providencia || (concluir ? 'Acompanhamento concluído.' : 'Atualização sem texto.')) + (proxima && situacao !== 'Concluído' ? ' · próxima cobrança em ' + rcFmtData(proxima) : '') }]).slice(-60);
@@ -17030,17 +17037,17 @@ function renderRenovPendDiretoria(){
     Object.keys(porFilial).map(f => '<div class="stat-box"><div class="snum">' + porFilial[f] + '</div><div class="slbl">' + f + '</div></div>').join('') +
     '<div class="stat-box"><div class="snum" style="color:' + (maisAntigo > 15 ? 'var(--critico)' : (maisAntigo > 7 ? '#f59e0b' : 'var(--ok)')) + ';">' + maisAntigo + ' dia(s)</div><div class="slbl">Espera mais antiga</div></div>';
   document.getElementById('renovPdContagem').textContent = lista.length + ' de ' + todos.length + ' contrato(s) aguardando a assinatura da diretoria';
-  if (!lista.length){ body.innerHTML = '<tr><td colspan="9" class="empty">' + (todos.length ? 'Nenhum contrato encontrado com esses filtros.' : 'Nenhum contrato aguardando a diretoria. Marque uma negociação como "Renovado - Pendente Assinatura da diretoria" para ela aparecer aqui.') + '</td></tr>'; return; }
+  if (!lista.length){ body.innerHTML = '<tr><td colspan="10" class="empty">' + (todos.length ? 'Nenhum contrato encontrado com esses filtros.' : 'Nenhum contrato aguardando a diretoria. Marque uma negociação como "Renovado - Pendente Assinatura da diretoria" para ela aparecer aqui.') + '</td></tr>'; return; }
   body.innerHTML = lista.map(n => {
     const condo = renovAllCondos.find(c => String(c.item_id) === String(n.condo_id)), dias = renovPdDias(n), cor = dias > 15 ? 'var(--critico)' : (dias > 7 ? '#f59e0b' : 'var(--text-faint)');
     return '<tr><td class="ck-name">' + escapeHtml(n.condo_nome || '') + '</td><td>' + escapeHtml((condo && condo.filial) || '—') + '</td><td>' + escapeHtml(n.responsavel || '') + '</td><td>' + fmtDataBRRenov(n.data_negociacao) +
-      '</td><td style="color:' + cor + '; font-weight:700;">' + (dias === null ? '—' : dias + ' dia(s)') + '</td><td>' + (n.tempo_renovado_meses ? n.tempo_renovado_meses + ' meses' : '—') + '</td><td>' + (n.nova_data ? fmtDataBRRenov(n.nova_data) : '—') +
+      '</td><td style="color:' + cor + '; font-weight:700;">' + (dias === null ? '—' : dias + ' dia(s)') + '</td><td style="font-weight:600;">' + (n.ampliacao_pedido ? escapeHtml(n.ampliacao_pedido) : '—') + '</td><td>' + (n.tempo_renovado_meses ? n.tempo_renovado_meses + ' meses' : '—') + '</td><td>' + (n.nova_data ? fmtDataBRRenov(n.nova_data) : '—') +
       '</td><td style="text-align:left; max-width:220px; white-space:normal;">' + escapeHtml(n.obs || '') + '</td><td style="white-space:nowrap;"><button type="button" class="renov-action-btn" data-pd-assinou="' + n.id + '" style="border-color:var(--ok); color:var(--ok);" title="Abre a negociação já com o status Renovado: confira a data e salve. O contrato passa para Renovados e o Fim do Contrato do Cadastro é atualizado.">✔ Diretoria assinou</button> <button type="button" class="renov-action-btn" data-pd-editar="' + n.id + '">Editar</button></td></tr>';
   }).join('');
 }
 function exportarPendDiretoriaCsv(){
-  const linhas = [['Condomínio', 'Filial', 'Responsável', 'Data da negociação', 'Dias aguardando a diretoria', 'Tempo renovado (meses)', 'Nova data de vencimento', 'Observação']];
-  renovPdFiltrada().forEach(n => { const c = renovAllCondos.find(x => String(x.item_id) === String(n.condo_id)); linhas.push([n.condo_nome || '', (c && c.filial) || '', n.responsavel || '', n.data_negociacao || '', renovPdDias(n) ?? '', n.tempo_renovado_meses || '', n.nova_data || '', n.obs || '']); });
+  const linhas = [['Condomínio', 'Filial', 'Responsável', 'Data da negociação', 'Dias aguardando a diretoria', 'Nº do pedido', 'Tempo renovado (meses)', 'Nova data de vencimento', 'Observação']];
+  renovPdFiltrada().forEach(n => { const c = renovAllCondos.find(x => String(x.item_id) === String(n.condo_id)); linhas.push([n.condo_nome || '', (c && c.filial) || '', n.responsavel || '', n.data_negociacao || '', renovPdDias(n) ?? '', n.ampliacao_pedido || '', n.tempo_renovado_meses || '', n.nova_data || '', n.obs || '']); });
   const csv = '\ufeff' + linhas.map(l => l.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'pendente_diretoria.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -17788,7 +17795,7 @@ function renderRenovRenovados(){
   }
 
   if (!renovados.length){
-    body.innerHTML = `<tr><td colspan="10" class="empty">${totalRenovados ? 'Nenhum contrato renovado encontrado com esses filtros.' : 'Nenhum contrato renovado ainda.'}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="11" class="empty">${totalRenovados ? 'Nenhum contrato renovado encontrado com esses filtros.' : 'Nenhum contrato renovado ainda.'}</td></tr>`;
     return;
   }
   body.innerHTML = renovados.map(n => {
@@ -17799,6 +17806,7 @@ function renderRenovRenovados(){
       <td>${fmtDataBRRenov(n.data_negociacao)}</td>
       <td>${n.responsavel || ''}</td>
       <td>${negBadge(n.status)}</td>
+      <td style="font-weight:600;">${n.ampliacao_pedido ? escapeHtml(n.ampliacao_pedido) : '—'}</td>
       <td>${n.nova_data ? fmtDataBRRenov(n.nova_data) : '—'}</td>
       <td>${n.tempo_renovado_meses ? n.tempo_renovado_meses + ' meses' : '—'}</td>
       <td>${fmtMoedaRenov(n.valor_custo)}</td>
@@ -27843,7 +27851,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v215';
+const APP_BUILD = 'v219';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
