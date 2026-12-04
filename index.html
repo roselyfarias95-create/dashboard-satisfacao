@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v222 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v225 (2026-10-18) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -3070,7 +3070,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
     </div>
     </div>
     <div id="ckViewAtualiz" style="display:none;">
-      <p class="rc-nota" style="margin:0 0 12px;">Acompanhamento do <strong>passo a passo de atualização de cadastros e aplicativos</strong> (14 etapas), por condomínio, com pessoas, tokens, faciais, ordem de chamada e a evolução. Base: planilha <em>CADASTRO DE FACIAIS E APP</em>. A barra colorida de cada cartão mostra as 14 etapas: verde = SIM, verde-escuro = não se aplica, amarelo = em andamento, vermelho = não, cinza = não marcado.</p>
+      <p class="rc-nota" style="margin:0 0 12px;">Acompanhamento do <strong>passo a passo de atualização de cadastros e aplicativos</strong> (13 etapas), por condomínio, com cronograma (previsão e visita), pessoas, tokens, faciais e a evolução. Segue a planilha <em>CADASTRO DE FACIAIS E APP</em> (abas CONTROLE e PAINEL). A barra colorida de cada cartão mostra as 13 etapas: verde = SIM, verde-escuro = não se aplica, amarelo = em andamento, vermelho = não, cinza = não marcado.</p>
       <div class="stats-strip" id="atKpis" style="margin-bottom:14px;"></div>
       <div class="toolbar" style="margin-bottom:14px;">
         <input type="text" class="search" id="atBusca" placeholder="Buscar condomínio (digite parte do nome)...">
@@ -3078,6 +3078,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
         <select class="filter-select" id="atFiltroStatus"><option value="">Status: todos</option></select>
         <select class="filter-select" id="atFiltroResp"><option value="">Responsável: todos</option></select>
         <select class="filter-select" id="atOrdem"><option value="status">Ordenar: andamento primeiro</option><option value="pct">Ordenar: % das etapas</option><option value="previsao">Ordenar: previsão</option><option value="nome">Ordenar: nome</option></select>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-faint);"><input type="checkbox" id="atTodos"> Mostrar também os condomínios que ainda não entraram na atualização</label>
         <button type="button" class="clearbtn" id="atBtnLimpar">Limpar filtros</button>
         <button type="button" class="clearbtn" id="atBtnSync">🔗 Sincronizar com a planilha</button>
         <button type="button" class="clearbtn" id="atBtnImportar">📥 Importar arquivo .xlsx</button>
@@ -3085,7 +3086,14 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       </div>
       <p class="rc-nota" id="atSyncInfo" style="margin:0 0 6px;"></p>
       <p class="rc-nota" id="atContagem" style="margin:0 0 8px;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;">
+        <button type="button" class="subtab-btn active" data-at-vis="cartoes">🗂 Cartões</button>
+        <button type="button" class="subtab-btn" data-at-vis="cronograma">📅 Cronograma</button>
+        <button type="button" class="subtab-btn" data-at-vis="etapas">📊 Andamento por etapa</button>
+      </div>
       <div id="atGrid" class="at-grid"></div>
+      <div id="atCrono" style="display:none;"></div>
+      <div id="atEtapas" style="display:none;"></div>
     </div>
   </div>
 
@@ -27918,7 +27926,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v222';
+const APP_BUILD = 'v225';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31037,98 +31045,126 @@ function entCartao(rec, r){
 function entFmtHora(iso){ const d = new Date(iso); return isNaN(d) ? String(iso || '') : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
 function fmtNumBR(n){ return n === null || n === undefined ? '—' : (Math.round(n * 10) / 10).toString().replace('.', ','); }
 // ======================= Atualização de Cadastros e Aplicativos (sub-aba do Check List) =======================
-// Base: planilha "CADASTRO DE FACIAIS E APP" (uma aba por condomínio + PAINEL). Cada condomínio tem as 14 etapas do passo a passo,
-// os números (pessoas, tokens, faciais, ordem de chamada) e a evolução diária. Guardado em configuracoes_sistema (chave atcad_<condomínio>).
+// Espelha a planilha "CADASTRO DE FACIAIS E APP": aba CONTROLE (13 etapas, previsão, data da visita, tipo, responsáveis) + aba PAINEL (pessoas, tokens, faciais).
+// Guardado em configuracoes_sistema (chave atcad_<condomínio>); a configuração do link fica em atcad_cfg.
 const AT_ETAPAS = [
-  { n: 1, t: 'Planejamento', acao: 'Incluir o condomínio no CONTROLE ATUALIZAÇÃO (nome, filial, tipo), definir a previsão e o responsável. Criar a aba do condomínio.', ev: 'Condomínio no CONTROLE com PREVISÃO ATUALIZAÇÃO e RESPONSÁVEL; aba criada' },
-  { n: 2, t: 'Informar o síndico', acao: 'Ligar/enviar mensagem ao síndico explicando a atualização, as datas das visitas e o que o morador precisa fazer.', ev: 'SÍNDICO INFORMADO = SIM' },
-  { n: 3, t: 'Passar o comunicado', acao: 'Enviar o comunicado aos moradores (grupo do condomínio, mural, síndico/administradora).', ev: 'COMUNICADO ENVIADO = SIM' },
-  { n: 4, t: 'Verificar regras', acao: 'Conferir as regras do condomínio no sistema (horários, acessos, restrições, particularidades).', ev: 'REGRAS VERIFICADAS = SIM' },
-  { n: 5, t: 'Cadastrar facial', acao: 'Cadastrar/atualizar as faciais dos moradores (coluna FACIAL da aba do condomínio).', ev: 'FACIAIS CADASTRADAS = SIM' },
-  { n: 6, t: 'Cadastrar aplicativo', acao: 'Cadastrar os moradores no aplicativo e conferir celular/e-mail.', ev: 'APLICATIVO CADASTRADO = SIM' },
-  { n: 7, t: 'Enviar tokens', acao: 'Enviar os tokens do aplicativo aos moradores com o passo a passo de ativação. Escrever "Enviado via WhatsApp/e-mail" na coluna OBS.', ev: 'TOKENS ENVIADOS = SIM' },
-  { n: 8, t: 'Liberar notificações e acessos', acao: 'Liberar as notificações do app e os acessos de cada morador.', ev: 'NOTIFICAÇÕES E ACESSOS LIBERADOS = SIM' },
-  { n: 9, t: 'Contato da empresa de elevadores', acao: 'Cadastrar o contato da empresa de elevadores do condomínio.', ev: 'CONTATO EMPRESA DE ELEVADORES = SIM' },
-  { n: 10, t: 'Confirmar zelador, ADM e síndico', acao: 'Confirmar zelador, administradora e síndico e o cadastro deles na unidade CONDOMÍNIO.', ev: 'ZELADOR/ADM/SÍNDICO CONFIRMADOS = SIM' },
-  { n: 11, t: 'Cadastrar ordem de contato', acao: 'Cadastrar a ordem de contato/chamada de cada unidade (coluna ORDEM DE CHAMADA ATUALIZADA).', ev: 'ORDEM DE CONTATO CADASTRADA = SIM' },
-  { n: 12, t: 'Visita – dia 1', acao: 'Suporte presencial: app, faciais e dúvidas. Levar a lista de presença para o morador assinar.', ev: 'VISITA DIA 1 = SIM' },
-  { n: 13, t: 'Visita – dia 2', acao: 'Concluir faciais e ativações pendentes. Preencher a DATA DA VISITA.', ev: 'VISITA DIA 2 = SIM e DATA DA VISITA preenchida' },
-  { n: 14, t: 'Resolver pendências e encerrar', acao: 'Tratar a aba PENDÊNCIAS e os DUPLICADOS do condomínio e dar retorno ao síndico.', ev: 'PENDÊNCIAS RESOLVIDAS = SIM → STATUS = CONCLUÍDO' }
+  { n: 1, t: 'Informar o síndico', col: 'SINDICO INFORMADO', acao: 'Ligar/enviar mensagem ao síndico explicando a atualização de cadastros e aplicativos, as datas das visitas e o que o morador precisa fazer.', ev: 'SÍNDICO INFORMADO = SIM' },
+  { n: 2, t: 'Passar o comunicado', col: 'COMUNICADO ENVIADO', acao: 'Enviar o comunicado aos moradores (grupo do condomínio, mural, síndico/administradora).', ev: 'COMUNICADO ENVIADO = SIM' },
+  { n: 3, t: 'Verificar regras', col: 'REGRAS VERIFICADAS', acao: 'Conferir as regras do condomínio no sistema (horários, acessos, restrições, particularidades).', ev: 'REGRAS VERIFICADAS = SIM' },
+  { n: 4, t: 'Cadastrar facial', col: 'FACIAIS CADASTRADAS', acao: 'Cadastrar/atualizar as faciais dos moradores (coluna FACIAL da aba do condomínio).', ev: 'FACIAIS CADASTRADAS = SIM' },
+  { n: 5, t: 'Cadastrar aplicativo', col: 'APLICATIVO CADASTRADO', acao: 'Cadastrar os moradores no aplicativo e conferir celular/e-mail.', ev: 'APLICATIVO CADASTRADO = SIM' },
+  { n: 6, t: 'Enviar tokens', col: 'TOKENS ENVIADOS', acao: 'Enviar os tokens do aplicativo aos moradores com o passo a passo de ativação. Escrever "Enviado via WhatsApp/e-mail" na coluna OBS.', ev: 'TOKENS ENVIADOS = SIM' },
+  { n: 7, t: 'Liberar notificações e acessos', col: 'NOTIFICACOES E ACESSOS LIBERADOS', acao: 'Liberar as notificações do app e os acessos de cada morador.', ev: 'NOTIFICAÇÕES E ACESSOS LIBERADOS = SIM' },
+  { n: 8, t: 'Contato da empresa de elevadores', col: 'CONTATO EMPRESA DE ELEVADORES', acao: 'Cadastrar o contato da empresa de elevadores do condomínio.', ev: 'CONTATO EMPRESA DE ELEVADORES = SIM' },
+  { n: 9, t: 'Confirmar zelador, ADM e síndico', col: 'ZELADOR/ADM/SINDICO CONFIRMADOS', acao: 'Confirmar zelador, administradora e síndico e o cadastro deles na unidade CONDOMÍNIO.', ev: 'ZELADOR/ADM/SÍNDICO CONFIRMADOS = SIM' },
+  { n: 10, t: 'Cadastrar ordem de contato', col: 'ORDEM DE CONTATO CADASTRADA', acao: 'Cadastrar a ordem de contato/chamada de cada unidade (coluna ORDEM DE CHAMADA ATUALIZADA).', ev: 'ORDEM DE CONTATO CADASTRADA = SIM' },
+  { n: 11, t: 'Visita – dia 1', col: 'VISITA DIA 1', acao: 'Suporte presencial: app, faciais e dúvidas. Levar a lista de presença para o morador assinar.', ev: 'VISITA DIA 1 = SIM' },
+  { n: 12, t: 'Visita – dia 2', col: 'VISITA DIA 2', acao: 'Concluir faciais e ativações pendentes. Preencher a DATA DA VISITA.', ev: 'VISITA DIA 2 = SIM e DATA DA VISITA preenchida' },
+  { n: 13, t: 'Resolver pendências e encerrar', col: 'PENDENCIAS RESOLVIDAS', acao: 'Tratar a aba PENDÊNCIAS e os DUPLICADOS do condomínio e dar retorno ao síndico.', ev: 'PENDÊNCIAS RESOLVIDAS = SIM → STATUS = CONCLUÍDO' }
 ];
 const AT_SITUACOES = ['', 'EM ANDAMENTO', 'SIM', 'NÃO', 'NÃO SE APLICA'];
 const AT_COR = { 'SIM': '#22c55e', 'NÃO SE APLICA': '#16a34a', 'EM ANDAMENTO': '#f59e0b', 'NÃO': '#ef4444', '': '#475569' };
-let __at = new Map(), __atCarregado = false, __atCfg = {}, __atSyncando = false;
+let __at = new Map(), __atCarregado = false, __atCfg = {}, __atSyncando = false, __atVis = 'cartoes';
+const atSemAc = s => String(s === undefined || s === null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const atLimpaNome = n => String(n || '').split('\t')[0].replace(/&#9;.*/, '').replace(/\s+/g, ' ').trim();
 const atId = nome => normalizeNomeCondo(nome).replace(/[^a-z0-9]+/gi, '_').slice(0, 80);
 function atNum(v){ const n = parseInt(String(v === undefined || v === null ? '' : v).replace(/[^\d-]/g, ''), 10); return isNaN(n) ? 0 : n; }
+function atData(v){
+  v = String(v === undefined || v === null ? '' : v).trim(); let m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m){ let y = m[3]; if (y.length === 2) y = '20' + y; return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); }
+  m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : '';
+}
+function atEtapaVal(v){ const u = atSemAc(v); if (u === 'SIM') return 'SIM'; if (u === 'NAO') return 'NÃO'; if (u === 'EM ANDAMENTO') return 'EM ANDAMENTO'; if (/^NAO SE APLICA|^N\/A$/.test(u)) return 'NÃO SE APLICA'; return ''; }
+const atHoje = () => new Date().toISOString().slice(0, 10);
 async function atCarregar(){
   try{
     if (!sb) return;
     const r = await paginar(() => sb.from('configuracoes_sistema').select('chave,valor').like('chave', 'atcad_%'));
     if (r.error) throw r.error;
-    const m = new Map(); (r.data || []).forEach(x => { try{ const v = JSON.parse(x.valor); if (x.chave === 'atcad_cfg') __atCfg = v || {}; else if (v && v.id) m.set(v.id, v); }catch(e){} });
+    const m = new Map(); (r.data || []).forEach(x => { try{ const v = JSON.parse(x.valor); if (x.chave === 'atcad_cfg') __atCfg = v || {}; else if (v && v.id) m.set(v.id, atMigrar(v)); }catch(e){} });
     __at = m;
   }catch(e){ console.warn('Atualização de cadastros:', errTxt(e)); }
   finally{ __atCarregado = true; }
 }
+// versão antiga tinha 14 etapas (1 = Planejamento); a planilha usa 13
+function atMigrar(rec){
+  if (rec.v === 2) return rec;
+  const et = {}, dt = {}; Object.keys(rec.etapas || {}).forEach(k => { const n = parseInt(k, 10); if (n >= 2) et[n - 1] = rec.etapas[k]; });
+  Object.keys(rec.datas || {}).forEach(k => { const n = parseInt(k, 10); if (n >= 2) dt[n - 1] = rec.datas[k]; });
+  rec.etapas = et; rec.datas = dt; rec.v = 2; return rec;
+}
 async function atGravar(lista){
-  const itens = (Array.isArray(lista) ? lista : [lista]).map(rec => ({ chave: 'atcad_' + rec.id, valor: JSON.stringify(rec), atualizado_em: new Date().toISOString() }));
+  const arr = Array.isArray(lista) ? lista : [lista];
+  const itens = arr.map(rec => ({ chave: 'atcad_' + rec.id, valor: JSON.stringify(rec), atualizado_em: new Date().toISOString() }));
   for (let i = 0; i < itens.length; i += 40){
     const { error } = await sb.from('configuracoes_sistema').upsert(itens.slice(i, i + 40), { onConflict: 'chave' });
     if (error) throw error;
   }
-  (Array.isArray(lista) ? lista : [lista]).forEach(rec => __at.set(rec.id, rec));
+  arr.forEach(rec => __at.set(rec.id, rec));
 }
 function atRecVazio(nome, filial, resp){
-  return { id: atId(nome), condominio: nome, filial: filial || '', responsavel: resp || '', inicio: '', previsao: '', pessoas: 0, unidades: 0, criticas: 0, tokEnv: 0, tokAtiv: 0, faciais: 0, ordem: 0, ordemTotal: 0, etapas: {}, datas: {}, obs: '', evolucao: [], historico: [] };
+  return { v: 2, id: atId(nome), condominio: nome, filial: filial || '', tipo: '', responsavel: resp || '', respEtapa: '', previsao: '', visita: '', pessoas: 0, unidades: 0, criticas: 0, tokEnv: 0, tokAtiv: 0, faciais: 0, ordem: 0, ordemTotal: 0, etapas: {}, datas: {}, obs: '', fonte: '', ultima: '', evolucao: [], historico: [] };
 }
 function atResumo(rec){
-  const e = rec.etapas || {}; let ok = 0, and = 0, nao = 0;
-  AT_ETAPAS.forEach(x => { const s = e[x.n] || ''; if (s === 'SIM' || s === 'NÃO SE APLICA') ok++; else if (s === 'EM ANDAMENTO') and++; else if (s === 'NÃO') nao++; });
-  const pct = Math.round(ok / AT_ETAPAS.length * 100);
-  const temNumeros = (rec.pessoas || 0) > 0 || (rec.tokEnv || 0) > 0 || (rec.faciais || 0) > 0;
-  const status = ok === AT_ETAPAS.length ? 'CONCLUÍDO' : ((ok || and || nao || temNumeros || rec.inicio) ? 'EM ANDAMENTO' : 'NÃO INICIADO');
-  return { ok, and, nao, pct, status };
+  const e = rec.etapas || {}; let ok = 0, and = 0, nao = 0, atual = null;
+  AT_ETAPAS.forEach(x => { const s = e[x.n] || ''; if (s === 'SIM' || s === 'NÃO SE APLICA') ok++; else { if (s === 'EM ANDAMENTO') and++; else if (s === 'NÃO') nao++; if (!atual) atual = x; } });
+  const total = AT_ETAPAS.length, pct = Math.round(ok / total * 100);
+  const status = ok === total ? 'CONCLUÍDO' : ((ok || and || nao) ? 'EM ANDAMENTO' : 'NÃO INICIADO');
+  const dias = rec.previsao ? Math.round((new Date(rec.previsao + 'T00:00:00') - new Date(atHoje() + 'T00:00:00')) / 86400000) : null;
+  const atrasado = status !== 'CONCLUÍDO' && dias !== null && dias < 0;
+  const visPend = (e[11] === 'SIM' || e[12] === 'SIM') && e[13] !== 'SIM' && e[13] !== 'NÃO SE APLICA';
+  return { ok, and, nao, pct, status, dias, atrasado, visPend, atual };
 }
-// linhas = cadastro de condomínios (todos) + registros que não estão no cadastro
-function atLinhas(){
-  const out = new Map();
-  (CADASTRO_LIVE || []).forEach(c => { if ((c.status || 'Ativo') === 'Inativo') return; const id = atId(c.nome); if (!id) return;
-    out.set(id, __at.get(id) || atRecVazio(c.nome, normalizeFilialCanonica(c.filial) || c.filial, c.responsavel)); });
-  __at.forEach((rec, id) => { if (!out.has(id)) out.set(id, rec); });
+// linhas = registros da atualização; com "todos", inclui também os condomínios do Cadastro que ainda não entraram
+function atLinhas(todos){
+  const out = new Map(); __at.forEach((rec, id) => out.set(id, rec));
+  if (todos) (CADASTRO_LIVE || []).forEach(c => { if ((c.status || 'Ativo') === 'Inativo') return; const id = atId(c.nome); if (id && !out.has(id)) out.set(id, atRecVazio(c.nome, normalizeFilialCanonica(c.filial) || c.filial, c.responsavel)); });
   return [...out.values()].map(rec => {
-    const c = (CADASTRO_LIVE || []).find(x => atId(x.nome) === rec.id);
-    const r = Object.assign({}, rec); if (!r.filial && c) r.filial = normalizeFilialCanonica(c.filial) || c.filial || ''; if (!r.responsavel && c) r.responsavel = c.responsavel || '';
+    const c = (CADASTRO_LIVE || []).find(x => atId(x.nome) === rec.id), r = Object.assign({}, rec);
+    if (!r.filial && c) r.filial = normalizeFilialCanonica(c.filial) || c.filial || ''; if (!r.responsavel && c) r.responsavel = c.responsavel || '';
     r.__tem = __at.has(rec.id); return r;
   });
 }
-const atFmtData = iso => iso ? (typeof fmtDataBRRenov === 'function' ? fmtDataBRRenov(iso) : iso) : '';
+const atFmtData = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+const atFmtMes = iso => ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][parseInt(iso.slice(5, 7), 10) - 1] + '/' + iso.slice(0, 4);
 function atBarra(rotulo, v, tot, cor){
   const pct = tot > 0 ? Math.min(100, Math.round(v / tot * 100)) : 0;
   return '<div class="at-linha"><span>' + rotulo + '</span><div class="at-trilho"><i style="width:' + pct + '%; background:' + cor + ';"></i></div><b>' + v + '/' + tot + ' (' + pct + '%)</b></div>';
 }
 function atSpark(ev, tot){
-  if (!ev || ev.length < 2) return '<div class="at-sem-ev">sem evolução ainda — importe a planilha em dias diferentes</div>';
+  if (!ev || ev.length < 2) return '<div class="at-sem-ev">evolução: aparece quando houver 2 ou mais dias sincronizados</div>';
   const W = 210, H = 38, max = Math.max(tot || 0, ...ev.map(e => Math.max(e.tokAtiv || 0, e.faciais || 0)), 1);
   const pts = k => ev.map((e, i) => (i * (W / (ev.length - 1))).toFixed(1) + ',' + (H - 3 - ((e[k] || 0) / max) * (H - 6)).toFixed(1)).join(' ');
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="none"><polyline fill="none" stroke="#22c55e" stroke-width="1.6" points="' + pts('faciais') + '"/><polyline fill="none" stroke="#3b82f6" stroke-width="1.6" points="' + pts('tokAtiv') + '"/></svg>' +
     '<div class="at-ev-leg">evolução desde ' + atFmtData(ev[0].d) + ' <span style="color:#3b82f6;">— ativados</span> <span style="color:#22c55e;">— faciais</span></div>';
 }
-function atCartao(r){
-  const s = atResumo(r), pode = negPodeEditar(), cor = s.status === 'CONCLUÍDO' ? '#22c55e' : (s.status === 'EM ANDAMENTO' ? '#f59e0b' : '#64748b');
-  const segs = AT_ETAPAS.map(x => '<i title="' + escapeHtml(x.n + '. ' + x.t + ': ' + ((r.etapas || {})[x.n] || 'não marcado')) + '" style="background:' + AT_COR[(r.etapas || {})[x.n] || ''] + ';"></i>').join('');
-  const linhaInfo = (r.previsao ? 'Previsão: ' + atFmtData(r.previsao) : (r.inicio ? 'Início: ' + atFmtData(r.inicio) : 'sem data')) + ' · etapas ' + s.pct + '% · Resp.: ' + escapeHtml(r.responsavel || '—');
-  const temNum = (r.pessoas || 0) > 0;
-  return '<div class="at-card"><div class="at-topo"><div class="at-nome">' + escapeHtml(r.condominio) + (r.filial ? '<small>' + escapeHtml(r.filial) + '</small>' : '') + '</div><span class="at-badge" style="color:' + cor + '; border-color:' + cor + ';">' + s.status + '</span></div>' +
-    '<div class="at-info">' + linhaInfo + '</div><div class="at-segs">' + segs + '</div>' +
-    (temNum ? '<div class="at-chips"><span>' + r.pessoas + ' pessoas</span>' + (r.unidades ? '<span>' + r.unidades + ' unidades</span>' : '') + (r.criticas ? '<span class="at-crit">' + r.criticas + ' unid. críticas</span>' : '') + '</div>' +
-      atBarra('Tokens enviados', r.tokEnv || 0, r.pessoas, '#3b82f6') + atBarra('Tokens ativados', r.tokAtiv || 0, r.pessoas, '#06b6d4') + atBarra('Faciais cadastradas', r.faciais || 0, r.pessoas, '#22c55e') + atBarra('Ordem de chamada (unid.)', r.ordem || 0, r.ordemTotal || r.unidades || 0, '#f59e0b') + atSpark(r.evolucao, r.pessoas)
-      : '<div class="at-vazio">' + (r.__tem ? 'Ainda sem números de pessoas/tokens/faciais.' : 'Atualização ainda não iniciada.') + '</div>') +
-    '<div class="at-acoes"><button type="button" class="clearbtn" data-at-abrir="' + escapeHtml(r.id) + '">' + (pode ? 'Abrir / editar' : 'Abrir') + ' ↗</button></div></div>';
+const atCorStatus = st => st === 'CONCLUÍDO' ? '#22c55e' : (st === 'EM ANDAMENTO' ? '#f59e0b' : '#64748b');
+function atPrazoTxt(s, r){
+  if (!r.previsao) return '<span style="color:var(--text-faint);">sem previsão</span>';
+  if (s.status === 'CONCLUÍDO') return '<span style="color:#22c55e;">concluído</span>';
+  if (s.dias < 0) return '<span style="color:var(--critico); font-weight:700;">atrasado ' + (-s.dias) + ' dia(s)</span>';
+  return s.dias === 0 ? '<strong style="color:#f59e0b;">é hoje</strong>' : 'em ' + s.dias + ' dia(s)';
 }
+function atCartao(r){
+  const s = atResumo(r), pode = negPodeEditar(), cor = atCorStatus(s.status);
+  const segs = AT_ETAPAS.map(x => '<i title="' + escapeHtml(x.n + '. ' + x.t + ': ' + ((r.etapas || {})[x.n] || 'não marcado')) + '" style="background:' + AT_COR[(r.etapas || {})[x.n] || ''] + ';"></i>').join('');
+  const info = (r.tipo ? escapeHtml(r.tipo.toLowerCase()) + ' · ' : '') + 'etapas ' + s.pct + '% · CS: ' + escapeHtml(r.responsavel || '—');
+  const dat = '<div class="at-info">' + (r.visita ? 'Visita: ' + atFmtData(r.visita) + ' · ' : '') + (r.previsao ? 'Previsão: ' + atFmtData(r.previsao) + ' · ' : '') + atPrazoTxt(s, r) + '</div>';
+  const temNum = (r.pessoas || 0) > 0;
+  return '<div class="at-card"><div class="at-topo"><div class="at-nome">' + escapeHtml(r.condominio) + (r.filial ? '<small>' + escapeHtml(r.filial) + '</small>' : '') + '</div><span class="at-badge" style="color:' + (s.atrasado ? 'var(--critico)' : cor) + '; border-color:' + (s.atrasado ? 'var(--critico)' : cor) + ';">' + (s.atrasado ? 'ATRASADO' : s.status) + '</span></div>' +
+    '<div class="at-info">' + info + '</div>' + dat + '<div class="at-segs">' + segs + '</div>' +
+    (s.atual && s.status !== 'NÃO INICIADO' ? '<div class="at-info">Próxima etapa: <strong>' + escapeHtml(s.atual.n + '. ' + s.atual.t) + '</strong>' + (r.respEtapa ? ' · com ' + escapeHtml(r.respEtapa) : '') + '</div>' : '') +
+    (temNum ? '<div class="at-chips"><span>' + r.pessoas + ' pessoas</span>' + (r.unidades ? '<span>' + r.unidades + ' unidades</span>' : '') + (r.criticas ? '<span class="at-crit">' + r.criticas + ' unid. críticas</span>' : '') + (s.visPend ? '<span class="at-crit">visitado com pendências</span>' : '') + '</div>' +
+      atBarra('Tokens enviados', r.tokEnv || 0, r.pessoas, '#3b82f6') + atBarra('Tokens ativados', r.tokAtiv || 0, r.pessoas, '#06b6d4') + atBarra('Faciais cadastradas', r.faciais || 0, r.pessoas, '#22c55e') + (r.ordem ? atBarra('Ordem de chamada (unid.)', r.ordem || 0, r.ordemTotal || r.unidades || 0, '#f59e0b') : '') + atSpark(r.evolucao, r.pessoas)
+      : (s.visPend ? '<div class="at-chips"><span class="at-crit">visitado com pendências</span></div>' : '') + '<div class="at-vazio">' + (r.__tem ? 'Ainda sem números de pessoas/tokens/faciais.' : 'Atualização ainda não iniciada.') + '</div>') +
+    '<div class="at-acoes"><button type="button" class="clearbtn" data-at-abrir="' + escapeHtml(r.id) + '">' + (pode && r.fonte !== 'planilha' ? 'Abrir / editar' : 'Abrir') + ' ↗</button></div></div>';
+}
+function atTodos(){ const e = document.getElementById('atTodos'); return !!(e && e.checked); }
 function atFiltrada(){
   const termo = normalizeNomeCondo(document.getElementById('atBusca').value || ''), g = id => document.getElementById(id).value;
   const fF = msArr(g('atFiltroFilial')).map(v => normalizeFilialCanonica(v)), fS = msArr(g('atFiltroStatus')), fR = msArr(g('atFiltroResp')), ord = g('atOrdem');
-  let lista = atLinhas().filter(r => (!termo || normalizeNomeCondo(r.condominio).includes(termo)) && (!fF.length || fF.includes(normalizeFilialCanonica(r.filial))) && (!fS.length || fS.includes(atResumo(r).status)) && (!fR.length || fR.some(x => msEq(r.responsavel, x))));
+  let lista = atLinhas(atTodos()).filter(r => { const s = atResumo(r); const st = s.atrasado ? ['ATRASADO', s.status] : [s.status];
+    return (!termo || normalizeNomeCondo(r.condominio).includes(termo)) && (!fF.length || fF.includes(normalizeFilialCanonica(r.filial))) && (!fS.length || fS.some(x => st.includes(x))) && (!fR.length || fR.some(x => msEq(r.responsavel, x))); });
   const peso = { 'EM ANDAMENTO': 0, 'CONCLUÍDO': 1, 'NÃO INICIADO': 2 };
   lista.sort((a, b) => { const sa = atResumo(a), sb2 = atResumo(b);
     if (ord === 'pct') return sb2.pct - sa.pct || a.condominio.localeCompare(b.condominio, 'pt-BR');
@@ -31138,42 +31174,78 @@ function atFiltrada(){
   return lista;
 }
 function atPrepararFiltros(){
-  const todos = atLinhas();
+  const todos = atLinhas(true);
   fillSelect('atFiltroFilial', [...new Set(todos.map(r => normalizeFilialCanonica(r.filial)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
-  fillSelect('atFiltroStatus', ['EM ANDAMENTO', 'NÃO INICIADO', 'CONCLUÍDO']);
+  fillSelect('atFiltroStatus', ['EM ANDAMENTO', 'ATRASADO', 'NÃO INICIADO', 'CONCLUÍDO']);
   fillSelect('atFiltroResp', [...new Set(todos.map(r => r.responsavel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
   ['atBtnImportar', 'atBtnSync'].forEach(i => { const b = document.getElementById(i); if (b) b.style.display = negPodeEditar() ? '' : 'none'; });
 }
+function atCrono(lista){
+  const itens = lista.slice().sort((a, b) => (a.previsao || '9999').localeCompare(b.previsao || '9999') || (a.visita || '9999').localeCompare(b.visita || '9999') || a.condominio.localeCompare(b.condominio, 'pt-BR'));
+  if (!itens.length) return '<p class="empty">Nenhum condomínio com esses filtros.</p>';
+  let html = '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th style="text-align:left;">Condomínio</th><th>Filial</th><th>Tipo</th><th>CS</th><th>Visita</th><th>Previsão</th><th>Prazo</th><th>Progresso</th><th>Status</th><th style="text-align:left;">Próxima etapa</th><th></th></tr></thead><tbody>', mes = null;
+  itens.forEach(r => {
+    const s = atResumo(r), m = r.previsao ? atFmtMes(r.previsao) : 'Sem previsão definida';
+    if (m !== mes){ mes = m; html += '<tr><td colspan="11" style="text-align:left; background:var(--bg-panel-2, #1b2638); font-weight:800; font-size:12px; padding:8px 10px;">📅 ' + m + '</td></tr>'; }
+    html += '<tr><td style="text-align:left; font-weight:700;">' + escapeHtml(r.condominio) + '</td><td>' + escapeHtml(r.filial || '') + '</td><td>' + escapeHtml(r.tipo ? r.tipo.toLowerCase() : '—') + '</td><td>' + escapeHtml(r.responsavel || '—') + '</td><td>' + (r.visita ? atFmtData(r.visita) : '—') + '</td><td>' + (r.previsao ? atFmtData(r.previsao) : '—') + '</td><td>' + atPrazoTxt(s, r) + '</td>' +
+      '<td style="min-width:110px;"><div class="at-trilho" style="height:8px;"><i style="width:' + s.pct + '%; background:' + atCorStatus(s.status) + ';"></i></div><small>' + s.pct + '%</small></td><td><span class="at-badge" style="color:' + (s.atrasado ? 'var(--critico)' : atCorStatus(s.status)) + '; border-color:currentColor;">' + (s.atrasado ? 'ATRASADO' : s.status) + '</span></td>' +
+      '<td style="text-align:left; font-size:12px;">' + (s.status === 'CONCLUÍDO' ? '—' : (s.atual ? escapeHtml(s.atual.n + '. ' + s.atual.t) : '—') + (r.respEtapa ? ' <small style="color:var(--text-faint);">(' + escapeHtml(r.respEtapa) + ')</small>' : '')) + '</td><td><button type="button" class="clearbtn" data-at-abrir="' + escapeHtml(r.id) + '">Abrir</button></td></tr>';
+  });
+  return html + '</tbody></table></div>';
+}
+function atPorEtapa(lista){
+  const n = lista.length || 1;
+  const etapas = AT_ETAPAS.map(x => { let ok = 0, and = 0, nao = 0; lista.forEach(r => { const v = (r.etapas || {})[x.n] || ''; if (v === 'SIM' || v === 'NÃO SE APLICA') ok++; else if (v === 'EM ANDAMENTO') and++; else if (v === 'NÃO') nao++; });
+    return '<tr><td style="text-align:left;">' + x.n + '. ' + escapeHtml(x.t) + '</td><td>' + ok + '</td><td>' + and + '</td><td>' + nao + '</td><td style="min-width:140px;"><div class="at-trilho" style="height:8px;"><i style="width:' + Math.round(ok / n * 100) + '%; background:#22c55e;"></i></div><small>' + Math.round(ok / n * 100) + '%</small></td></tr>'; }).join('');
+  const agrupa = chave => { const m = new Map(); lista.forEach(r => { const k = chave(r) || '—'; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([k, v]) => '<tr><td style="text-align:left;">' + escapeHtml(k) + '</td><td>' + v.length + '</td><td>' + Math.round(v.reduce((t, r) => t + atResumo(r).pct, 0) / v.length) + '%</td></tr>').join(''); };
+  return '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; align-items:start;">' +
+    '<div><h4 style="margin:0 0 8px;">Andamento por etapa</h4><table class="checklist-table"><thead><tr><th style="text-align:left;">Etapa</th><th>SIM / não se aplica</th><th>Em andamento</th><th>Não</th><th>% concluído</th></tr></thead><tbody>' + etapas + '</tbody></table></div>' +
+    '<div><h4 style="margin:0 0 8px;">Por filial</h4><table class="checklist-table"><thead><tr><th style="text-align:left;">Filial</th><th>Condomínios</th><th>Progresso médio</th></tr></thead><tbody>' + agrupa(r => normalizeFilialCanonica(r.filial) || r.filial) + '</tbody></table>' +
+    '<h4 style="margin:16px 0 8px;">Por responsável (CS)</h4><table class="checklist-table"><thead><tr><th style="text-align:left;">Responsável</th><th>Condomínios</th><th>Progresso médio</th></tr></thead><tbody>' + agrupa(r => r.responsavel) + '</tbody></table></div></div>';
+}
+function atMostrarSyncInfo(){
+  const el = document.getElementById('atSyncInfo'); if (!el) return;
+  el.innerHTML = (__atCfg.url || __atCfg.urlControle) ? '🔗 Ligado à planilha' + (__atCfg.auto === false ? ' (manual)' : ' (sincroniza sozinho a cada 30 min)') + (__atCfg.ultima ? ' · última sincronização: ' + new Date(__atCfg.ultima).toLocaleString('pt-BR') + (__atCfg.resumo ? ' · ' + escapeHtml(__atCfg.resumo) : '') : '') : 'Planilha ainda não ligada: use <strong>🔗 Sincronizar com a planilha</strong> para o dash seguir a planilha sozinho.';
+}
 function renderAtualizacao(){
-  const todos = atLinhas(), lista = atFiltrada(), res = todos.map(atResumo);
-  const cont = st => res.filter(x => x.status === st).length;
-  const soma = k => todos.reduce((t, r) => t + (r[k] || 0), 0), pes = soma('pessoas');
-  const pc = v => pes ? Math.round(v / pes * 100) + '%' : '—';
+  const todos = atLinhas(atTodos()), lista = atFiltrada(), res = lista.map(atResumo);
+  const cont = f => res.filter(f).length, soma = k => lista.reduce((t, r) => t + (r[k] || 0), 0), pes = soma('pessoas'), pc = v => pes ? Math.round(v / pes * 100) + '%' : '—';
+  const media = lista.length ? Math.round(res.reduce((t, x) => t + x.pct, 0) / lista.length) : 0;
   document.getElementById('atKpis').innerHTML = [
-    ['Em andamento', cont('EM ANDAMENTO'), '#f59e0b'], ['Concluídos', cont('CONCLUÍDO'), '#22c55e'], ['Não iniciados', cont('NÃO INICIADO'), '#64748b'],
-    ['Pessoas na carteira', pes, 'var(--text)'], ['Tokens enviados', soma('tokEnv') + ' (' + pc(soma('tokEnv')) + ')', '#3b82f6'], ['Tokens ativados', soma('tokAtiv') + ' (' + pc(soma('tokAtiv')) + ')', '#06b6d4'], ['Faciais cadastradas', soma('faciais') + ' (' + pc(soma('faciais')) + ')', '#22c55e']
-  ].map(k => '<div class="stat-box"><div class="snum" style="color:' + k[2] + '; font-size:' + (String(k[1]).length > 9 ? '17' : '24') + 'px;">' + k[1] + '</div><div class="slbl">' + k[0] + '</div></div>').join('');
+    ['Condomínios', lista.length, 'var(--text)'], ['Concluídos', cont(x => x.status === 'CONCLUÍDO'), '#22c55e'], ['Em andamento', cont(x => x.status === 'EM ANDAMENTO'), '#f59e0b'], ['Atrasados', cont(x => x.atrasado), '#ef4444'], ['Não iniciados', cont(x => x.status === 'NÃO INICIADO'), '#64748b'], ['Visitados c/ pendências', cont(x => x.visPend), '#f59e0b'], ['Progresso médio', media + '%', '#3b82f6'],
+    ['Pessoas', pes, 'var(--text)'], ['Tokens enviados', soma('tokEnv') + ' (' + pc(soma('tokEnv')) + ')', '#3b82f6'], ['Tokens ativados', soma('tokAtiv') + ' (' + pc(soma('tokAtiv')) + ')', '#06b6d4'], ['Faciais cadastradas', soma('faciais') + ' (' + pc(soma('faciais')) + ')', '#22c55e']
+  ].map(k => '<div class="stat-box"><div class="snum" style="color:' + k[2] + '; font-size:' + (String(k[1]).length > 9 ? '16' : '22') + 'px;">' + k[1] + '</div><div class="slbl">' + k[0] + '</div></div>').join('');
   atMostrarSyncInfo();
   document.getElementById('atContagem').textContent = lista.length + ' de ' + todos.length + ' condomínio(s)';
-  document.getElementById('atGrid').innerHTML = lista.length ? lista.map(atCartao).join('') : '<p class="empty">Nenhum condomínio com esses filtros.</p>';
+  document.querySelectorAll('[data-at-vis]').forEach(b => b.classList.toggle('active', b.getAttribute('data-at-vis') === __atVis));
+  const mostra = { cartoes: 'atGrid', cronograma: 'atCrono', etapas: 'atEtapas' };
+  Object.keys(mostra).forEach(k => { document.getElementById(mostra[k]).style.display = k === __atVis ? '' : 'none'; });
+  const vazio = '<p class="empty">Nenhum condomínio com esses filtros.</p>';
+  if (__atVis === 'cartoes') document.getElementById('atGrid').innerHTML = lista.length ? lista.map(atCartao).join('') : vazio;
+  else if (__atVis === 'cronograma') document.getElementById('atCrono').innerHTML = atCrono(lista);
+  else document.getElementById('atEtapas').innerHTML = lista.length ? atPorEtapa(lista) : vazio;
 }
 async function atAbrir(){
   if (!__atCarregado) await atCarregar();
   atPrepararFiltros(); renderAtualizacao();
-  if (__atCfg.url && __atCfg.auto && negPodeEditar() && (!__atCfg.ultima || Date.now() - Date.parse(__atCfg.ultima) > 30 * 60000)) atSincronizar('auto');
+  if ((__atCfg.url || __atCfg.urlControle) && __atCfg.auto !== false && negPodeEditar() && (!__atCfg.ultima || Date.now() - Date.parse(__atCfg.ultima) > 30 * 60000)) atSincronizar('auto');
 }
-// ----- janela de um condomínio: 14 etapas + números -----
+// ----- janela de um condomínio -----
 function atAbrirModal(id){
-  const rec = JSON.parse(JSON.stringify(atLinhas().find(r => r.id === id) || {})); if (!rec.id) return;
-  const pode = negPodeEditar(), dis = pode ? '' : ' disabled', inp = (k, t) => '<label style="' + entCampo + '">' + t + '<input type="number" min="0" id="atF_' + k + '" value="' + (rec[k] || 0) + '"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box;"></label>';
+  const rec = JSON.parse(JSON.stringify(atLinhas(true).find(r => r.id === id) || {})); if (!rec.id) return;
+  const daPlanilha = rec.fonte === 'planilha', pode = negPodeEditar() && !daPlanilha, dis = pode ? '' : ' disabled';
+  const inp = (k, t) => '<label style="' + entCampo + '">' + t + '<input type="number" min="0" id="atF_' + k + '" value="' + (rec[k] || 0) + '"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box;"></label>';
   const dt = (k, t) => '<label style="' + entCampo + '">' + t + '<input type="date" id="atF_' + k + '" value="' + (rec[k] || '') + '"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box;"></label>';
-  const linhas = AT_ETAPAS.map(x => '<tr title="' + escapeHtml(x.acao) + '"><td style="text-align:left;"><strong>' + x.n + '. ' + escapeHtml(x.t) + '</strong><br><small style="color:var(--text-faint);">' + escapeHtml(x.ev) + '</small></td><td><select data-at-et="' + x.n + '"' + dis + '>' + AT_SITUACOES.map(s => '<option value="' + s + '"' + (((rec.etapas || {})[x.n] || '') === s ? ' selected' : '') + '>' + (s || '— não marcado —') + '</option>').join('') + '</select></td><td><input type="date" data-at-dt="' + x.n + '" value="' + ((rec.datas || {})[x.n] || '') + '"' + dis + '></td></tr>').join('');
-  const el = entJanela('atModal', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📲 ' + escapeHtml(rec.condominio) + '<div style="font-size:12px; font-weight:400; color:var(--text-faint);">Atualização de cadastros e aplicativos</div></div><button type="button" class="modal-close" id="atFechar">✕</button></div>' +
-    '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:12px 0;">' + dt('inicio', 'Início / migração') + dt('previsao', 'Previsão de conclusão') +
-    '<label style="' + entCampo + '">Responsável<input type="text" id="atF_responsavel" list="atRespLista" value="' + escapeHtml(rec.responsavel || '') + '"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
-    inp('pessoas', 'Pessoas') + inp('unidades', 'Unidades') + inp('criticas', 'Unid. críticas') + inp('tokEnv', 'Tokens enviados') + inp('tokAtiv', 'Tokens ativados') + inp('faciais', 'Faciais cadastradas') + inp('ordem', 'Ordem de chamada (unid. feitas)') + inp('ordemTotal', 'Ordem de chamada (total de unid.)') + '</div>' +
+  const linhas = AT_ETAPAS.map(x => '<tr title="' + escapeHtml(x.acao) + '"><td style="text-align:left;"><strong>' + x.n + '. ' + escapeHtml(x.t) + '</strong><br><small style="color:var(--text-faint);">' + escapeHtml(x.ev) + '</small></td><td><select data-at-et="' + x.n + '"' + dis + '>' + AT_SITUACOES.map(s => '<option value="' + s + '"' + (((rec.etapas || {})[x.n] || '') === s ? ' selected' : '') + '>' + (s || '— não marcado —') + '</option>').join('') + '</select></td></tr>').join('');
+  const s = atResumo(rec);
+  const el = entJanela('atModal', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📲 ' + escapeHtml(rec.condominio) + '<div style="font-size:12px; font-weight:400; color:var(--text-faint);">' + escapeHtml(rec.filial || '') + (rec.tipo ? ' · ' + escapeHtml(rec.tipo.toLowerCase()) : '') + ' · ' + s.status + ' · ' + s.pct + '% das etapas</div></div><button type="button" class="modal-close" id="atFechar">✕</button></div>' +
+    (daPlanilha ? '<p style="margin:10px 0; font-size:12.5px; padding:8px 10px; border-radius:8px; background:rgba(59,130,246,.12);">Estes dados vêm da <strong>planilha CADASTRO DE FACIAIS E APP</strong> (aba CONTROLE). Para mudar, altere na planilha: o dash atualiza sozinho na próxima sincronização.' + (rec.ultima ? ' Última atualização na planilha: ' + escapeHtml(rec.ultima) + '.' : '') + '</p>' : '') +
+    '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:12px 0;">' + dt('visita', 'Data da visita') + dt('previsao', 'Previsão de atualização') +
+    '<label style="' + entCampo + '">Responsável (CS)<input type="text" id="atF_responsavel" list="atRespLista" value="' + escapeHtml(rec.responsavel || '') + '"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
+    '<label style="' + entCampo + '">Responsável da etapa<input type="text" id="atF_respEtapa" value="' + escapeHtml(rec.respEtapa || '') + '"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
+    inp('pessoas', 'Pessoas') + inp('unidades', 'Unidades') + inp('criticas', 'Unid. críticas') + inp('tokEnv', 'Tokens enviados') + inp('tokAtiv', 'Tokens ativados') + inp('faciais', 'Faciais cadastradas') + inp('ordem', 'Ordem de chamada (unid. feitas)') + inp('ordemTotal', 'Ordem de chamada (total)') + '</div>' +
     '<datalist id="atRespLista">' + listaPessoasParaEscolher().map(n => '<option value="' + escapeHtml(n) + '">').join('') + '</datalist>' +
-    '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th style="text-align:left;">Etapa (passe o mouse para ver a ação)</th><th>Situação</th><th>Data</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+    '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th style="text-align:left;">Etapa (passe o mouse para ver a ação)</th><th>Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
     '<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0;">EM ANDAMENTO ao começar · SIM ao terminar · NÃO SE APLICA quando o condomínio não tiver aquela etapa (conta como concluída).</p>' +
     '<label style="' + entCampo + '">Observações<textarea id="atF_obs" rows="2"' + dis + ' style="width:100%; margin-top:4px; box-sizing:border-box; font-family:inherit;">' + escapeHtml(rec.obs || '') + '</textarea></label>' +
     '<div style="display:flex; gap:8px; margin-top:12px;">' + (pode ? '<button type="button" class="login-btn" id="atSalvar" style="width:auto; margin:0; padding:9px 18px;">Salvar</button>' : '') + '<button type="button" class="clearbtn" id="atFechar2">Fechar</button></div><div id="atMsg" style="margin-top:8px; font-size:12.5px;"></div>');
@@ -31186,140 +31258,151 @@ function atAbrirModal(id){
     try{
       const novo = JSON.parse(JSON.stringify(rec)); delete novo.__tem;
       ['pessoas', 'unidades', 'criticas', 'tokEnv', 'tokAtiv', 'faciais', 'ordem', 'ordemTotal'].forEach(k => { novo[k] = atNum(g('atF_' + k).value); });
-      novo.inicio = g('atF_inicio').value; novo.previsao = g('atF_previsao').value; novo.responsavel = g('atF_responsavel').value.trim(); novo.obs = g('atF_obs').value.trim();
-      novo.etapas = {}; novo.datas = {};
-      el.querySelectorAll('[data-at-et]').forEach(s => { if (s.value) novo.etapas[s.getAttribute('data-at-et')] = s.value; });
-      el.querySelectorAll('[data-at-dt]').forEach(s => { if (s.value) novo.datas[s.getAttribute('data-at-dt')] = s.value; });
+      novo.visita = g('atF_visita').value; novo.previsao = g('atF_previsao').value; novo.responsavel = g('atF_responsavel').value.trim(); novo.respEtapa = g('atF_respEtapa').value.trim(); novo.obs = g('atF_obs').value.trim();
+      novo.etapas = {}; el.querySelectorAll('[data-at-et]').forEach(x => { if (x.value) novo.etapas[x.getAttribute('data-at-et')] = x.value; });
       atSnapshot(novo);
       novo.historico = (novo.historico || []).concat([{ em: new Date().toISOString(), por: assistUsuario(), texto: 'Atualização salva (' + atResumo(novo).pct + '% das etapas)' }]).slice(-60);
       await atGravar(novo); fechar(); atPrepararFiltros(); renderAtualizacao();
     }catch(e){ b.disabled = false; b.textContent = 'Salvar'; g('atMsg').innerHTML = '<span style="color:var(--critico);">Não consegui salvar: ' + escapeHtml(errTxt(e)) + '</span>'; }
   });
 }
-// registra a foto do dia (uma por dia) para montar a evolução
 function atSnapshot(rec, dia){
-  dia = dia || new Date().toISOString().slice(0, 10);
+  dia = dia || atHoje();
   const foto = { d: dia, tokEnv: rec.tokEnv || 0, tokAtiv: rec.tokAtiv || 0, faciais: rec.faciais || 0, ordem: rec.ordem || 0 };
   rec.evolucao = (rec.evolucao || []).filter(e => e.d !== dia).concat([foto]).sort((a, b) => a.d.localeCompare(b.d)).slice(-120);
 }
-// ----- importar da planilha (aba PAINEL → "SITUAÇÃO POR CONDOMÍNIO") -----
-function atLerPlanilha(wb){
-  const nomeAba = wb.SheetNames.find(n => /painel/i.test(n)) || wb.SheetNames[0], ws = wb.Sheets[nomeAba];
-  const m = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
-  const up = v => String(v === undefined || v === null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim();
-  let hi = -1, col = {};
-  for (let i = 0; i < m.length && hi < 0; i++){
-    const l = m[i].map(up), c = l.indexOf('CONDOMÍNIO');
-    for (let j = 0; j < l.length; j++) if (l[j] === 'CONDOMÍNIO' && l.slice(j).includes('PESSOAS') && l.slice(j).includes('TOKENS ENVIADOS')){ hi = i; const base = j;
-      l.forEach((t, k) => { if (k < base) return; if (t === 'CONDOMÍNIO') col.nome = k; else if (t === 'FILIAL') col.filial = k; else if (t === 'PESSOAS') col.pessoas = k; else if (t === 'TOKENS ENVIADOS') col.tokEnv = k; else if (t === 'TOKENS ATIVADOS') col.tokAtiv = k; else if (t === 'FACIAIS CADASTRADAS') col.faciais = k; else if (/^UNIDADES$/.test(t)) col.unidades = k; else if (/CR[IÍ]TICAS/.test(t)) col.criticas = k; else if (/ORDEM DE CHAMADA/.test(t) && col.ordem === undefined) col.ordem = k; });
-      break; }
+// ----- leitura da planilha (PAINEL = números; CONTROLE = etapas e cronograma). Procura em todas as abas do arquivo/link -----
+function atLinhasAba(ws){ return XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false }); }
+function atLerNumeros(wb){
+  const abas = wb.SheetNames.slice().sort((a, b) => (/painel/i.test(b) ? 1 : 0) - (/painel/i.test(a) ? 1 : 0));
+  for (const nomeAba of abas){
+    const m = atLinhasAba(wb.Sheets[nomeAba]);
+    for (let i = 0; i < m.length; i++){
+      const l = m[i].map(atSemAc), j = l.indexOf('CONDOMINIO'); if (j < 0 || !l.slice(j).includes('PESSOAS') || !l.slice(j).includes('TOKENS ENVIADOS')) continue;
+      const col = {}; l.forEach((t, k) => { if (k < j) return; if (t === 'CONDOMINIO') col.nome = k; else if (t === 'FILIAL') col.filial = k; else if (t === 'PESSOAS') col.pessoas = k; else if (t === 'TOKENS ENVIADOS') col.tokEnv = k; else if (t === 'TOKENS ATIVADOS') col.tokAtiv = k; else if (t === 'FACIAIS CADASTRADAS') col.faciais = k; else if (t === 'UNIDADES') col.unidades = k; else if (/CRITICAS/.test(t)) col.criticas = k; else if (/ORDEM DE CHAMADA/.test(t) && col.ordem === undefined) col.ordem = k; });
+      const linhas = [];
+      for (let r = i + 1; r < m.length; r++){
+        const nome = atLimpaNome(m[r][col.nome]); if (!nome) break; const v = k => col[k] === undefined ? undefined : atNum(m[r][col[k]]);
+        linhas.push({ nome, filial: col.filial === undefined ? '' : String(m[r][col.filial] || '').trim(), pessoas: v('pessoas') || 0, tokEnv: v('tokEnv') || 0, tokAtiv: v('tokAtiv') || 0, faciais: v('faciais') || 0, unidades: v('unidades'), criticas: v('criticas'), ordem: v('ordem') });
+      }
+      return { aba: nomeAba, linhas };
+    }
   }
-  if (hi < 0) return { erro: 'Não achei a tabela "SITUAÇÃO POR CONDOMÍNIO" (colunas CONDOMÍNIO, PESSOAS, TOKENS ENVIADOS...). Envie a planilha CADASTRO DE FACIAIS E APP baixada em .xlsx, com a aba PAINEL.' };
-  const linhas = [];
-  for (let i = hi + 1; i < m.length; i++){
-    const nome = String(m[i][col.nome] || '').split('\t')[0].replace(/&#9;.*/, '').trim(); if (!nome) break;
-    const v = k => col[k] === undefined ? undefined : atNum(m[i][col[k]]);
-    linhas.push({ nome, filial: col.filial === undefined ? '' : String(m[i][col.filial] || '').trim(), pessoas: v('pessoas') || 0, tokEnv: v('tokEnv') || 0, tokAtiv: v('tokAtiv') || 0, faciais: v('faciais') || 0, unidades: v('unidades'), criticas: v('criticas'), ordem: v('ordem') });
-  }
-  return { aba: nomeAba, linhas };
+  return null;
 }
-function atAbrirImportar(){
-  if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
-  if (typeof XLSX === 'undefined'){ alert('A biblioteca de planilhas não carregou. Confira a internet e tente de novo.'); return; }
-  const el = entJanela('atModalImp', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📥 Importar números da planilha</div><button type="button" class="modal-close" id="atIFechar">✕</button></div>' +
-    '<p style="margin:8px 0; font-size:12.5px; color:var(--text-faint);">Na planilha <strong>CADASTRO DE FACIAIS E APP</strong> use <em>Arquivo → Fazer download → Microsoft Excel (.xlsx)</em> e envie aqui. O dash lê a tabela <strong>SITUAÇÃO POR CONDOMÍNIO</strong> da aba PAINEL (pessoas, tokens enviados/ativados, faciais) e grava a foto de hoje na evolução. Importe de novo em outros dias para o gráfico de evolução crescer. As 14 etapas continuam sendo marcadas aqui no dash.</p>' +
-    '<input type="file" id="atIArq" accept=".xlsx,.xls,.csv"><div id="atIPrevia" style="margin-top:12px;"></div>');
-  el.firstElementChild.style.maxWidth = '900px';
-  const g = i => document.getElementById(i); g('atIFechar').addEventListener('click', () => el.remove());
-  g('atIArq').addEventListener('change', async ev => {
-    const f = ev.target.files[0]; if (!f) return;
-    try{
-      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), r = atLerPlanilha(wb);
-      if (r.erro){ g('atIPrevia').innerHTML = '<p style="color:var(--critico); font-size:12.5px;">' + escapeHtml(r.erro) + '</p>'; return; }
-      const nomes = entNomesCondominios();
-      const casar = n => nomes.find(x => normalizeNomeCondo(x) === normalizeNomeCondo(n)) || nomes.find(x => pqMesmoConjuntoTokens(x, n)) || '';
-      const prev = r.linhas.filter(l => l.pessoas > 1 || l.tokEnv || l.tokAtiv || l.faciais).map(l => Object.assign(l, { oficial: casar(l.nome) }));
-      window.__atImp = prev;
-      g('atIPrevia').innerHTML = '<p style="font-size:12.5px;">Aba lida: <strong>' + escapeHtml(r.aba) + '</strong> · ' + prev.length + ' condomínio(s) com números. ' + prev.filter(l => !l.oficial).length + ' sem correspondência no Cadastro (serão criados com o nome da planilha).</p>' +
-        '<div style="max-height:320px; overflow:auto;"><table class="checklist-table"><thead><tr><th style="text-align:left;">Planilha</th><th style="text-align:left;">Cadastro do dash</th><th>Pessoas</th><th>Enviados</th><th>Ativados</th><th>Faciais</th></tr></thead><tbody>' +
-        prev.map(l => '<tr><td style="text-align:left;">' + escapeHtml(l.nome) + '</td><td style="text-align:left;' + (l.oficial ? '' : ' color:#f59e0b;') + '">' + escapeHtml(l.oficial || '(novo)') + '</td><td>' + l.pessoas + '</td><td>' + l.tokEnv + '</td><td>' + l.tokAtiv + '</td><td>' + l.faciais + '</td></tr>').join('') + '</tbody></table></div>' +
-        '<div style="margin-top:10px;"><button type="button" class="login-btn" id="atIAplicar" style="width:auto; margin:0; padding:9px 18px;">Importar ' + prev.length + ' condomínio(s)</button> <span id="atIMsg" style="font-size:12.5px;"></span></div>';
-      g('atIAplicar').addEventListener('click', async () => {
-        const b = g('atIAplicar'); b.disabled = true; b.textContent = 'Importando...';
-        try{
-          const recs = prev.map(l => { const nome = l.oficial || l.nome, id = atId(nome), cad = (CADASTRO_LIVE || []).find(c => atId(c.nome) === id);
-            const rec = JSON.parse(JSON.stringify(__at.get(id) || atRecVazio(nome, (cad && (normalizeFilialCanonica(cad.filial) || cad.filial)) || normalizeFilialCanonica(l.filial) || l.filial, cad && cad.responsavel)));
-            Object.assign(rec, { pessoas: l.pessoas, tokEnv: l.tokEnv, tokAtiv: l.tokAtiv, faciais: l.faciais });
-            if (l.unidades !== undefined) rec.unidades = l.unidades; if (l.criticas !== undefined) rec.criticas = l.criticas; if (l.ordem !== undefined) rec.ordem = l.ordem;
-            atSnapshot(rec); return rec; });
-          await atGravar(recs); el.remove(); atPrepararFiltros(); renderAtualizacao();
-        }catch(e){ b.disabled = false; b.textContent = 'Importar'; g('atIMsg').innerHTML = '<span style="color:var(--critico);">Falhou: ' + escapeHtml(errTxt(e)) + '</span>'; }
-      });
-    }catch(e){ g('atIPrevia').innerHTML = '<p style="color:var(--critico); font-size:12.5px;">Não consegui ler o arquivo: ' + escapeHtml(errTxt(e)) + '</p>'; }
+function atLerControle(wb){
+  for (const nomeAba of wb.SheetNames){
+    const m = atLinhasAba(wb.Sheets[nomeAba]);
+    for (let i = 0; i < m.length; i++){
+      const l = m[i].map(atSemAc); if (!l.includes('CONDOMINIO') || !l.includes('PREVISAO ATUALIZACAO')) continue;
+      const ix = h => l.indexOf(h), col = { nome: ix('CONDOMINIO'), filial: ix('FILIAL'), tipo: ix('TIPO'), prev: ix('PREVISAO ATUALIZACAO'), visita: ix('DATA DA VISITA'), resp: ix('RESPONSAVEL'), cs: ix('RESPONSAVEL DO CONDOMINIO'), obs: ix('OBSERVACOES'), ultima: ix('ULTIMA ATUALIZACAO') };
+      const linhas = [];
+      for (let r = i + 1; r < m.length; r++){
+        const nome = atLimpaNome(m[r][col.nome]); if (!nome) break; const t = k => col[k] < 0 ? '' : String(m[r][col[k]] || '').trim();
+        const etapas = {}; AT_ETAPAS.forEach(x => { const c = ix(x.col); if (c >= 0){ const v = atEtapaVal(m[r][c]); if (v) etapas[x.n] = v; } });
+        linhas.push({ nome, filial: t('filial'), tipo: t('tipo'), previsao: atData(t('prev')), visita: atData(t('visita')), respEtapa: t('resp'), cs: t('cs'), obs: t('obs'), ultima: t('ultima'), etapas });
+      }
+      return { aba: nomeAba, linhas };
+    }
+  }
+  return null;
+}
+// aplica o que veio da planilha; devolve os registros que mudaram
+function atAplicarDados(num, ctrl){
+  const nomesCad = entNomesCondominios(), mudar = new Map(), sem = [];
+  const resolver = nome => nomesCad.find(x => normalizeNomeCondo(x) === normalizeNomeCondo(nome)) || nomesCad.find(x => pqMesmoConjuntoTokens(x, nome)) || null;
+  const achaRec = nome => { for (const r of [...mudar.values(), ...__at.values()]) if (normalizeNomeCondo(r.condominio) === normalizeNomeCondo(nome) || pqMesmoConjuntoTokens(r.condominio, nome)) return r; return null; };
+  const obter = (nome, criar) => {
+    const existente = achaRec(nome); if (existente){ const k = mudar.get(existente.id) || JSON.parse(JSON.stringify(existente)); mudar.set(k.id, k); return k; }
+    if (!criar) return null;
+    const oficial = resolver(nome) || nome, cad = (CADASTRO_LIVE || []).find(c => atId(c.nome) === atId(oficial));
+    const rec = atRecVazio(oficial, (cad && (normalizeFilialCanonica(cad.filial) || cad.filial)) || '', cad && cad.responsavel); mudar.set(rec.id, rec); return rec;
+  };
+  const originais = new Map([...__at.entries()].map(([k, v]) => [k, JSON.stringify(v)]));
+  if (ctrl) ctrl.linhas.forEach(l => {
+    const rec = obter(l.nome, true);
+    Object.assign(rec, { fonte: 'planilha', tipo: l.tipo || rec.tipo, previsao: l.previsao, visita: l.visita, respEtapa: l.respEtapa, obs: l.obs, ultima: l.ultima, etapas: l.etapas });
+    if (l.cs) rec.responsavel = l.cs; const fil = normalizeFilialCanonica(l.filial) || l.filial; if (fil) rec.filial = fil;
   });
-}
-function atExportarCsv(){
-  const cab = ['Condomínio', 'Filial', 'Responsável', 'Início', 'Previsão', 'Status', '% etapas', 'Pessoas', 'Unidades', 'Unid. críticas', 'Tokens enviados', 'Tokens ativados', 'Faciais', 'Ordem de chamada'].concat(AT_ETAPAS.map(x => x.n + '. ' + x.t));
-  const linhas = [cab].concat(atFiltrada().map(r => { const s = atResumo(r); return [r.condominio, r.filial || '', r.responsavel || '', r.inicio || '', r.previsao || '', s.status, s.pct + '%', r.pessoas || 0, r.unidades || 0, r.criticas || 0, r.tokEnv || 0, r.tokAtiv || 0, r.faciais || 0, r.ordem || 0].concat(AT_ETAPAS.map(x => (r.etapas || {})[x.n] || '')); }));
-  const csv = '﻿' + linhas.map(l => l.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'atualizacao_cadastros.csv'; document.body.appendChild(a); a.click(); a.remove();
-}
-// ----- sincronização em tempo (quase) real: lê o PAINEL publicado na web (igual à Pesquisa) -----
-function atMostrarSyncInfo(){
-  const el = document.getElementById('atSyncInfo'); if (!el) return;
-  el.innerHTML = __atCfg.url ? '🔗 Ligado à planilha' + (__atCfg.auto ? ' (sincroniza sozinho a cada 30 min)' : ' (manual)') + (__atCfg.ultima ? ' · última sincronização: ' + new Date(__atCfg.ultima).toLocaleString('pt-BR') + (__atCfg.resumo ? ' · ' + escapeHtml(__atCfg.resumo) : '') : '') : 'Planilha ainda não ligada: use <strong>🔗 Sincronizar com a planilha</strong> para atualizar os números sozinho.';
+  if (num) num.linhas.filter(l => l.pessoas > 1 || l.tokEnv || l.tokAtiv || l.faciais).forEach(l => {
+    const rec = obter(l.nome, !ctrl && !!resolver(l.nome)); if (!rec){ sem.push(l.nome); return; }
+    Object.assign(rec, { pessoas: l.pessoas, tokEnv: l.tokEnv, tokAtiv: l.tokAtiv, faciais: l.faciais });
+    if (l.unidades !== undefined) rec.unidades = l.unidades; if (l.criticas !== undefined) rec.criticas = l.criticas; if (l.ordem !== undefined) rec.ordem = l.ordem;
+  });
+  const lista = [];
+  mudar.forEach(rec => { if (rec.pessoas || rec.tokEnv || rec.faciais) atSnapshot(rec); if (originais.get(rec.id) !== JSON.stringify(rec)) lista.push(rec); });
+  return { lista, sem };
 }
 async function atSincronizar(modo){
   if (__atSyncando) return { erro: 'já está sincronizando' };
-  const url = String(__atCfg.url || '').trim(); if (!url) return { erro: 'cole o link da planilha publicada' };
+  const urls = [__atCfg.url, __atCfg.urlControle].map(u => String(u || '').trim()).filter(Boolean); if (!urls.length) return { erro: 'cole o link da planilha publicada' };
   if (typeof XLSX === 'undefined') return { erro: 'a biblioteca de planilhas não carregou' };
   __atSyncando = true;
   try{
-    const resp = await fetch(url, { cache: 'no-store' }); if (!resp.ok) throw new Error('o Google respondeu ' + resp.status + ' — confira se a aba está publicada na web');
-    const wb = /output=xlsx/i.test(url) ? XLSX.read(await resp.arrayBuffer(), { type: 'array' }) : XLSX.read(await resp.text(), { type: 'string' });
-    const r = atLerPlanilha(wb); if (r.erro) throw new Error(r.erro);
-    const nomes = entNomesCondominios(), hoje = new Date().toISOString().slice(0, 10), mudar = [], sem = [];
-    r.linhas.filter(l => l.pessoas > 1 || l.tokEnv || l.tokAtiv || l.faciais).forEach(l => {
-      const oficial = nomes.find(x => normalizeNomeCondo(x) === normalizeNomeCondo(l.nome)) || nomes.find(x => pqMesmoConjuntoTokens(x, l.nome));
-      if (!oficial){ sem.push(l.nome); return; }
-      const id = atId(oficial), cad = (CADASTRO_LIVE || []).find(c => atId(c.nome) === id), ant = __at.get(id);
-      const rec = JSON.parse(JSON.stringify(ant || atRecVazio(oficial, (cad && (normalizeFilialCanonica(cad.filial) || cad.filial)) || '', cad && cad.responsavel)));
-      const igual = ant && ['pessoas', 'tokEnv', 'tokAtiv', 'faciais'].every(k => (ant[k] || 0) === l[k]) && (ant.evolucao || []).some(e => e.d === hoje);
-      if (igual) return;
-      Object.assign(rec, { pessoas: l.pessoas, tokEnv: l.tokEnv, tokAtiv: l.tokAtiv, faciais: l.faciais });
-      if (l.unidades !== undefined) rec.unidades = l.unidades; if (l.criticas !== undefined) rec.criticas = l.criticas; if (l.ordem !== undefined) rec.ordem = l.ordem;
-      atSnapshot(rec); mudar.push(rec);
-    });
-    if (mudar.length) await atGravar(mudar);
-    __atCfg.ultima = new Date().toISOString(); __atCfg.resumo = mudar.length + ' atualizado(s)' + (sem.length ? ', ' + sem.length + ' da planilha sem correspondência no Cadastro' : ''); __atCfg.semCorresp = sem.slice(0, 30);
+    let num = null, ctrl = null;
+    for (const url of urls){
+      if (/\/edit/.test(url) || !/\/d\/e\//.test(url)) throw new Error('um dos links salvos é o de edição da planilha; use o link de "Publicar na Web"');
+      const resp = await fetch(url, { cache: 'no-store' }); if (!resp.ok) throw new Error('o Google respondeu ' + resp.status + ' — confira se a aba está publicada na web');
+      const wb = /output=xlsx/i.test(url) ? XLSX.read(await resp.arrayBuffer(), { type: 'array' }) : XLSX.read(await resp.text(), { type: 'string' });
+      num = num || atLerNumeros(wb); ctrl = ctrl || atLerControle(wb);
+    }
+    if (!num && !ctrl) throw new Error('não achei nas abas publicadas a tabela do CONTROLE (colunas CONDOMÍNIO, PREVISÃO ATUALIZAÇÃO...) nem a SITUAÇÃO POR CONDOMÍNIO (CONDOMÍNIO, PESSOAS, TOKENS ENVIADOS...). Confira se publicou as abas certas.');
+    const { lista, sem } = atAplicarDados(num, ctrl);
+    if (lista.length) await atGravar(lista);
+    __atCfg.ultima = new Date().toISOString(); __atCfg.resumo = lista.length + ' atualizado(s)' + (ctrl ? ' · ' + ctrl.linhas.length + ' no controle' : '') + (sem.length ? ' · ' + sem.length + ' dos números sem correspondência' : ''); __atCfg.semCorresp = sem.slice(0, 30);
     await sb.from('configuracoes_sistema').upsert({ chave: 'atcad_cfg', valor: JSON.stringify(__atCfg), atualizado_em: new Date().toISOString() }, { onConflict: 'chave' });
-    if (mudar.length){ atPrepararFiltros(); }
-    renderAtualizacao();
-    return { ok: true, atualizados: mudar.length, sem };
+    atPrepararFiltros(); renderAtualizacao();
+    return { ok: true, atualizados: lista.length, sem, controle: ctrl ? ctrl.linhas.length : 0 };
   }catch(e){ console.warn('Sincronização da planilha de cadastros:', errTxt(e)); return { erro: errTxt(e) }; }
   finally{ __atSyncando = false; }
 }
 function atAbrirConfig(){
   if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
+  const campo = (id, rot, val) => '<label style="' + entCampo + '">' + rot + '<input type="text" id="' + id + '" class="search" value="' + escapeHtml(val || '') + '" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" style="width:100%; box-sizing:border-box; margin-top:4px;"></label>';
   const el = entJanela('atModalCfg', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">🔗 Ligar à planilha CADASTRO DE FACIAIS E APP</div><button type="button" class="modal-close" id="atCFechar">✕</button></div>' +
-    '<ol style="font-size:12.5px; line-height:1.6; margin:10px 0 0 18px; padding:0;"><li>Abra a planilha no Google Planilhas.</li><li><strong>Arquivo &gt; Compartilhar &gt; Publicar na Web</strong>.</li><li>Em <strong>Link</strong>, escolha a aba <strong>PAINEL</strong> (não "Documento inteiro") e o formato <strong>Valores separados por vírgula (.csv)</strong>. Clique em Publicar.</li><li>Copie o link e cole abaixo.</li></ol>' +
-    '<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0;">Atenção: quem tiver o link consegue ler a aba publicada (nomes de condomínios e totais; no PAINEL não há dados de moradores). Para parar: Publicar na Web &gt; Interromper publicação. O Google leva alguns minutos para refletir mudanças da planilha.</p>' +
-    '<label style="' + entCampo + '">Link da aba PAINEL publicada (CSV)<input type="text" id="atCUrl" class="search" value="' + escapeHtml(__atCfg.url || '') + '" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" style="width:100%; box-sizing:border-box; margin-top:4px;"></label>' +
+    '<ol style="font-size:12.5px; line-height:1.6; margin:10px 0 0 18px; padding:0;"><li>Na planilha leve (a que importa o PAINEL e o CONTROLE), vá em <strong>Arquivo &gt; Compartilhar &gt; Publicar na Web</strong>.</li><li>Em <strong>Link</strong>, escolha a aba e o formato <strong>.csv</strong>, clique em <strong>Publicar</strong>, confirme em OK e copie o link. Faça isso <strong>uma vez para cada aba</strong>: a do CONTROLE (etapas, previsão, visita) e a dos números (pessoas, tokens, faciais).</li><li>Cole os links abaixo. Se o Google oferecer publicar o <strong>documento inteiro</strong> em .xlsx, um link só, no primeiro campo, também serve.</li></ol>' +
+    '<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0;">Atenção: quem tiver o link consegue ler as abas publicadas (condomínios, andamento e totais; não há dados de moradores). Para parar: Publicar na Web &gt; Interromper publicação. O Google leva alguns minutos para refletir mudanças.</p>' +
+    campo('atCUrlCtrl', 'Link da aba CONTROLE publicada (.csv)', __atCfg.urlControle) + '<div style="height:8px;"></div>' + campo('atCUrl', 'Link da aba dos números publicada (.csv), opcional', __atCfg.url) +
     '<label style="display:flex; align-items:center; gap:6px; margin:10px 0; font-size:12.5px;"><input type="checkbox" id="atCAuto"' + (__atCfg.auto === false ? '' : ' checked') + '> Sincronizar sozinho a cada 30 minutos (enquanto o dash estiver aberto)</label>' +
     '<div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="login-btn" id="atCSalvar" style="width:auto; margin:0; padding:9px 18px;">Salvar e sincronizar agora</button><button type="button" class="clearbtn" id="atCFechar2">Fechar</button></div><div id="atCMsg" style="margin-top:10px; font-size:12.5px;"></div>');
-  el.firstElementChild.style.maxWidth = '760px';
+  el.firstElementChild.style.maxWidth = '780px';
   const g = i => document.getElementById(i), fechar = () => el.remove();
   g('atCFechar').addEventListener('click', fechar); g('atCFechar2').addEventListener('click', fechar);
   g('atCSalvar').addEventListener('click', async () => {
-    const url = g('atCUrl').value.trim(); if (!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(url)){ g('atCMsg').innerHTML = '<span style="color:var(--critico);">Cole o link gerado em "Publicar na Web" (começa com https://docs.google.com/spreadsheets/...).</span>'; return; }
+    const u1 = g('atCUrlCtrl').value.trim(), u2 = g('atCUrl').value.trim(), ok = u => /^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[^/]+\/pub/.test(u);
+    if ((!u1 && !u2) || (u1 && !ok(u1)) || (u2 && !ok(u2))){ g('atCMsg').innerHTML = '<span style="color:var(--critico);">Esse não é um link de <strong>publicação</strong> (o de edição termina em /edit e não serve). Na planilha: <em>Arquivo &gt; Compartilhar &gt; Publicar na Web</em>, escolha a aba, formato .csv, Publicar, e copie o link, que tem este formato: <code>https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=...&amp;single=true&amp;output=csv</code></span>'; return; }
     const b = g('atCSalvar'); b.disabled = true; b.textContent = 'Sincronizando...';
-    __atCfg.url = url; __atCfg.auto = g('atCAuto').checked;
+    __atCfg.urlControle = u1; __atCfg.url = u2; __atCfg.auto = g('atCAuto').checked;
     const r = await atSincronizar('manual'); b.disabled = false; b.textContent = 'Salvar e sincronizar agora';
     if (r.erro){ g('atCMsg').innerHTML = '<span style="color:var(--critico);">Não consegui ler a planilha: ' + escapeHtml(r.erro) + '</span>'; try{ await sb.from('configuracoes_sistema').upsert({ chave: 'atcad_cfg', valor: JSON.stringify(__atCfg), atualizado_em: new Date().toISOString() }, { onConflict: 'chave' }); }catch(e){} return; }
-    g('atCMsg').innerHTML = '<span style="color:var(--ok);">✔ Pronto: ' + r.atualizados + ' condomínio(s) atualizado(s).</span>' + (r.sem.length ? '<br><span style="color:#f59e0b;">Sem correspondência no Cadastro (nomes diferentes): ' + escapeHtml(r.sem.slice(0, 12).join(', ')) + (r.sem.length > 12 ? '…' : '') + '</span>' : '');
+    g('atCMsg').innerHTML = '<span style="color:var(--ok);">✔ Pronto: ' + r.atualizados + ' condomínio(s) atualizado(s)' + (r.controle ? ', ' + r.controle + ' no controle' : '') + '.</span>' + (r.sem.length ? '<br><span style="color:#f59e0b;">Números sem correspondência (nomes diferentes): ' + escapeHtml(r.sem.slice(0, 12).join(', ')) + (r.sem.length > 12 ? '…' : '') + '</span>' : '');
   });
 }
-setInterval(() => { if (__atCfg.url && __atCfg.auto !== false && __atCarregado && sb && negPodeEditar()) atSincronizar('auto'); }, 30 * 60000);
+setInterval(() => { if ((__atCfg.url || __atCfg.urlControle) && __atCfg.auto !== false && __atCarregado && sb && negPodeEditar()) atSincronizar('auto'); }, 30 * 60000);
+// ----- importar arquivo .xlsx baixado da planilha -----
+function atAbrirImportar(){
+  if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
+  if (typeof XLSX === 'undefined'){ alert('A biblioteca de planilhas não carregou. Confira a internet e tente de novo.'); return; }
+  const el = entJanela('atModalImp', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📥 Importar arquivo .xlsx</div><button type="button" class="modal-close" id="atIFechar">✕</button></div>' +
+    '<p style="margin:8px 0; font-size:12.5px; color:var(--text-faint);">Baixe a planilha (<em>Arquivo → Fazer download → Microsoft Excel .xlsx</em>) e envie aqui. O dash lê o CONTROLE (etapas, previsão, visita) e os números do PAINEL que existirem no arquivo.</p><input type="file" id="atIArq" accept=".xlsx,.xls,.csv"><div id="atIMsg" style="margin-top:12px; font-size:12.5px;"></div>');
+  const g = i => document.getElementById(i); g('atIFechar').addEventListener('click', () => el.remove());
+  g('atIArq').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try{
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), num = atLerNumeros(wb), ctrl = atLerControle(wb);
+      if (!num && !ctrl){ g('atIMsg').innerHTML = '<span style="color:var(--critico);">Não achei a tabela do CONTROLE nem a SITUAÇÃO POR CONDOMÍNIO nesse arquivo.</span>'; return; }
+      const { lista, sem } = atAplicarDados(num, ctrl); if (lista.length) await atGravar(lista);
+      atPrepararFiltros(); renderAtualizacao();
+      g('atIMsg').innerHTML = '<span style="color:var(--ok);">✔ ' + lista.length + ' condomínio(s) atualizado(s)' + (ctrl ? ' (' + ctrl.linhas.length + ' no controle)' : '') + '.</span>' + (sem.length ? '<br><span style="color:#f59e0b;">Sem correspondência: ' + escapeHtml(sem.slice(0, 12).join(', ')) + '</span>' : '');
+    }catch(e){ g('atIMsg').innerHTML = '<span style="color:var(--critico);">Não consegui ler/gravar: ' + escapeHtml(errTxt(e)) + '</span>'; }
+  });
+}
+function atExportarCsv(){
+  const cab = ['Condomínio', 'Filial', 'Tipo', 'Responsável (CS)', 'Visita', 'Previsão', 'Status', '% etapas', 'Pessoas', 'Tokens enviados', 'Tokens ativados', 'Faciais'].concat(AT_ETAPAS.map(x => x.n + '. ' + x.t));
+  const linhas = [cab].concat(atFiltrada().map(r => { const s = atResumo(r); return [r.condominio, r.filial || '', r.tipo || '', r.responsavel || '', atFmtData(r.visita), atFmtData(r.previsao), s.atrasado ? 'ATRASADO' : s.status, s.pct + '%', r.pessoas || 0, r.tokEnv || 0, r.tokAtiv || 0, r.faciais || 0].concat(AT_ETAPAS.map(x => (r.etapas || {})[x.n] || '')); }));
+  const csv = '﻿' + linhas.map(l => l.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'atualizacao_cadastros.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
 function atTrocarSub(qual){
   document.querySelectorAll('[data-ck-sub]').forEach(b => b.classList.toggle('active', b.getAttribute('data-ck-sub') === qual));
   document.getElementById('ckViewLista').style.display = qual === 'lista' ? '' : 'none';
@@ -31327,12 +31410,13 @@ function atTrocarSub(qual){
   if (qual === 'atualiz'){ if (!CADASTRO_LIVE.length && typeof carregarCadastroLive === 'function') carregarCadastroLive().finally(atAbrir); else atAbrir(); }
 }
 document.querySelectorAll('[data-ck-sub]').forEach(b => b.addEventListener('click', () => atTrocarSub(b.getAttribute('data-ck-sub'))));
-['atBusca', 'atFiltroFilial', 'atFiltroStatus', 'atFiltroResp', 'atOrdem'].forEach(i => { const e = document.getElementById(i); e.addEventListener('input', renderAtualizacao); e.addEventListener('change', renderAtualizacao); });
+document.querySelectorAll('[data-at-vis]').forEach(b => b.addEventListener('click', () => { __atVis = b.getAttribute('data-at-vis'); renderAtualizacao(); }));
+['atBusca', 'atFiltroFilial', 'atFiltroStatus', 'atFiltroResp', 'atOrdem', 'atTodos'].forEach(i => { const e = document.getElementById(i); e.addEventListener('input', renderAtualizacao); e.addEventListener('change', renderAtualizacao); });
 document.getElementById('atBtnImportar').addEventListener('click', atAbrirImportar);
 document.getElementById('atBtnSync').addEventListener('click', atAbrirConfig);
 document.getElementById('atBtnCsv').addEventListener('click', atExportarCsv);
 document.getElementById('atBtnLimpar').addEventListener('click', () => { document.getElementById('atBusca').value = ''; ['atFiltroFilial', 'atFiltroStatus', 'atFiltroResp'].forEach(i => { document.getElementById(i).value = ''; }); renderAtualizacao(); });
-document.getElementById('atGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-at-abrir]'); if (b) atAbrirModal(b.getAttribute('data-at-abrir')); });
+['atGrid', 'atCrono'].forEach(i => document.getElementById(i).addEventListener('click', ev => { const b = ev.target.closest('[data-at-abrir]'); if (b) atAbrirModal(b.getAttribute('data-at-abrir')); }));
 
 function renderEntregas(){
   const lista = entFiltradas(), todos = lista.map(x => x.r);
