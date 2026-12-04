@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v227 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v228 (2026-10-18) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -27926,7 +27926,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v227';
+const APP_BUILD = 'v228';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31345,14 +31345,24 @@ async function atSincronizar(modo){
   if (typeof XLSX === 'undefined') return { erro: 'a biblioteca de planilhas não carregou' };
   __atSyncando = true;
   try{
-    let num = null, ctrl = null;
+    let num = null, ctrl = null; const relato = [];
     for (const url of urls){
       if (/\/edit/.test(url) || !/\/d\/e\//.test(url)) throw new Error('um dos links salvos é o de edição da planilha; use o link de "Publicar na Web"');
-      const resp = await fetch(url, { cache: 'no-store' }); if (!resp.ok) throw new Error('o Google respondeu ' + resp.status + ' — confira se a aba está publicada na web');
-      const wb = /output=xlsx/i.test(url) ? XLSX.read(await resp.arrayBuffer(), { type: 'array' }) : XLSX.read(await resp.text(), { type: 'string' });
-      num = num || atLerNumeros(wb); ctrl = ctrl || atLerControle(wb);
+      // tenta o link como foi colado e, se não achar as tabelas, a versão "documento inteiro" em .xlsx (todas as abas)
+      const base = url.split('?')[0], cands = [url]; if (!/output=xlsx/i.test(url)) cands.push(base + '?output=xlsx');
+      for (const cand of cands){
+        if (num && ctrl) break;
+        try{
+          const resp = await fetch(cand, { cache: 'no-store' }); if (!resp.ok){ relato.push('o Google respondeu ' + resp.status + ' para ' + (/xlsx/.test(cand) ? 'a versão .xlsx (documento inteiro)' : 'o link colado')); continue; }
+          const xl = /output=xlsx/i.test(cand), wb = xl ? XLSX.read(await resp.arrayBuffer(), { type: 'array' }) : XLSX.read(await resp.text(), { type: 'string' });
+          const n1 = atLerNumeros(wb), c1 = atLerControle(wb);
+          relato.push((xl ? 'versão .xlsx' : 'link colado') + ': ' + wb.SheetNames.length + ' aba(s)' + (wb.SheetNames.length <= 6 ? ' (' + wb.SheetNames.join(', ') + ')' : '') + (n1 ? ', números ok' : '') + (c1 ? ', controle ok' : ''));
+          num = num || n1; ctrl = ctrl || c1;
+          if (n1 || c1) break;
+        }catch(e){ relato.push((/xlsx/.test(cand) ? 'versão .xlsx' : 'link colado') + ': ' + errTxt(e)); }
+      }
     }
-    if (!num && !ctrl) throw new Error('não achei nas abas publicadas a tabela do CONTROLE (colunas CONDOMÍNIO, PREVISÃO ATUALIZAÇÃO...) nem a SITUAÇÃO POR CONDOMÍNIO (CONDOMÍNIO, PESSOAS, TOKENS ENVIADOS...). Confira se publicou as abas certas.');
+    if (!num && !ctrl) throw new Error('não achei a tabela do CONTROLE (colunas CONDOMÍNIO, PREVISÃO ATUALIZAÇÃO...) nem a SITUAÇÃO POR CONDOMÍNIO (CONDOMÍNIO, PESSOAS, TOKENS ENVIADOS...). O que li: ' + relato.join(' | ') + '. Dica: publique a aba que tem a tabela (CONTROLE, ou PAINEL) em .csv, ou o documento inteiro em .xlsx.');
     if (ctrl) __atCfg.extra14 = !!ctrl.temExtra;
     const { lista, sem } = atAplicarDados(num, ctrl);
     if (lista.length) await atGravar(lista);
