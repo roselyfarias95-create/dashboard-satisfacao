@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v228 (2026-10-18) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v229 (2026-12-08) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -17228,13 +17228,16 @@ function negCartaoVisao(x){
   const estG = negCartaoVisao.__est || (negCartaoVisao.__est = negEstatisticasEtapas()), mediaEt = (et.atual >= 0 && !et.concluida && estG.stats[et.atual]) ? estG.stats[et.atual].media : null;
   const corPar = par === null ? 'var(--text-faint)' : (mediaEt !== null ? (par > mediaEt * 1.5 ? 'var(--critico)' : (par > mediaEt ? '#f59e0b' : 'var(--ok)')) : (par > 30 ? 'var(--critico)' : (par > 15 ? '#f59e0b' : 'var(--ok)')));
   const mediaTxt = mediaEt !== null ? ' · média da etapa: ' + negFmtDias(mediaEt) + ' dia(s)' : '';
-  const chips = [x.filial, n.tempo_renovado_meses ? n.tempo_renovado_meses + ' meses' : '', n.nova_data ? 'nova data ' + fmtDataBRRenov(n.nova_data) : '', n.qtd_torres ? n.qtd_torres + ' torre(s)' : '', n.qtd_armarios ? n.qtd_armarios + ' armário(s)' : '', n.qtd_faciais ? n.qtd_faciais + ' facial(is)' : '', n.qtd_baterias ? n.qtd_baterias + ' bateria(s)' : ''].filter(Boolean).map(c => '<span class="vn-chip">' + escapeHtml(c) + '</span>').join('');
+  const chips = [x.filial, n.tempo_renovado_meses ? n.tempo_renovado_meses + ' meses' : '', n.nova_data ? 'nova data ' + fmtDataBRRenov(n.nova_data) : '', ''].filter(Boolean).map(c => '<span class="vn-chip">' + escapeHtml(c) + '</span>').join('');
+  const melh = [['🏢','torre','torres',negTorres(n)],['🗄️','armário','armários',negArmarios(n)],['👤','facial','faciais',negFaciais(n)],['🔋','bateria','baterias',negBaterias(n)]].filter(m => m[3].tem).map(m => { const q = m[3].qtd; return '<span class="vn-chip" style="color:var(--ok); border-color:var(--ok);" title="' + (m[3].doTexto ? 'quantidade lida do texto da negociação' : (q ? '' : 'citado no texto, sem quantidade')) + '">' + m[0] + ' ' + (q ? q + ' ' + (q > 1 ? m[2] : m[1]) : m[1] + ' (a definir)') + '</span>'; }).join('');
+  const matTxt = String(n.ampliacao_material || '').trim();
+  const melhHtml = (melh || matTxt) ? '<div style="border:1px dashed var(--ok); border-radius:8px; padding:6px 8px; font-size:11.5px;"><strong style="color:var(--ok);">🛠 Melhorias do condomínio</strong>' + (melh ? '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">' + melh + '</div>' : '') + (matTxt ? '<div style="color:var(--text-faint); margin-top:4px;">' + escapeHtml(matTxt.length > 160 ? matTxt.slice(0, 160) + '…' : matTxt) + '</div>' : '') + '</div>' : '<div style="font-size:11.5px; color:var(--text-faint);">🛠 Melhorias: nenhuma informada</div>';
   const nota = String(n.tratativa || n.obs || '').trim();
   return '<div class="vn-card"><div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><div style="font-weight:800; font-size:13.5px; line-height:1.3;">' + escapeHtml(n.condo_nome || '') + '</div><span class="vn-chip" style="color:' + cor + '; border-color:' + cor + ';">' + rotulo + '</span></div>' +
     '<div style="font-size:11.5px; color:var(--text-faint); line-height:1.5;">Negociação: ' + (n.data_negociacao ? fmtDataBRRenov(n.data_negociacao) : '—') + (dias !== null ? ' (há ' + dias + ' dia(s))' : '') + (et.perdida ? '' : ' · etapas ' + pct + '%') + '<br>Resp.: <strong style="color:var(--text);">' + escapeHtml(n.responsavel || '—') + '</strong></div>' +
     '<div class="vn-barra">' + seg + '</div>' +
     '<div style="font-size:12px;"><strong>' + escapeHtml(etapaTxt) + '</strong><br><span style="color:var(--text-faint);">Status: ' + escapeHtml(n.status || '—') + '</span></div>' + negLinhaEncerramento(x) +
-    (chips ? '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + chips + '</div>' : '') +
+    (chips ? '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + chips + '</div>' : '') + melhHtml +
     (par !== null && (x.grupo === 'andamento' || x.grupo === 'pdir') ? '<div style="font-size:11.5px; color:' + corPar + ';">⏱ ' + (par === 0 ? 'Entrou nesta etapa hoje' : 'Nesta etapa há ' + par + ' dia(s)') + (x.tempo.aprox ? ' (aproximado)' : '') + mediaTxt + '</div>' : '') +
     (nota ? '<div style="font-size:11.5px; color:var(--text-faint); border-top:1px solid var(--line); padding-top:6px;">' + escapeHtml(nota.length > 140 ? nota.slice(0, 140) + '…' : nota) + '</div>' : '') +
     '<div style="display:flex; gap:8px; margin-top:auto;"><button type="button" class="renov-action-btn" data-vn-editar="' + escapeHtml(String(n.id)) + '">Editar</button>' + (x.grupo === 'pdir' ? '<button type="button" class="renov-action-btn" data-vn-assinou="' + escapeHtml(String(n.id)) + '" style="border-color:var(--ok); color:var(--ok);">✔ Diretoria assinou</button>' : '') + '</div></div>';
@@ -27926,7 +27929,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v228';
+const APP_BUILD = 'v229';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
