@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v229 (2026-12-08) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v230 (2026-12-10) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -10507,7 +10507,9 @@ function assistDiaLocal(v){
 }
 function assistSomaDias(iso, n){ const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function assistNomeNaAgenda(resp){ const m = membroDaCarteira(resp); return m ? m.nome : resp; }
-function assistChaveAgenda(nomeMembro, titulo){ return normTxtCarteira(nomeMembro) + '|' + String(titulo).trim(); }
+// números que mudam todo dia no título ('97 dia(s)', 'faltam 3 dia(s)') não podem gerar uma tarefa nova por dia
+function assistTitNorm(t){ return String(t || '').trim().replace(/\d+\s*dia\(s\)/gi, 'N dia(s)'); }
+function assistChaveAgenda(nomeMembro, titulo){ return normTxtCarteira(nomeMembro) + '|' + assistTitNorm(titulo); }
 function assistCorta(t, n){ t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 
 // ----- agenda de hoje: o assistente monta a lista de cada pessoa a partir das cobranças e das prioridades -----
@@ -10524,8 +10526,8 @@ function assistTitulosJaTratados(){
   __assistAlertas.forEach(al => {
     const ac = assistAcompDaChave(al.chave);
     if (!assistAlertaTratado(al) && !assistAlertaDispensado(al)) return;
-    set.add(assistCorta('🤖 ' + al.titulo + ' — ' + al.condominio, 150));
-    if (al.fiscal && al.responsavel) set.add(assistCorta('🤖 Cobrar ' + al.responsavel + ': ' + al.titulo + ' — ' + al.condominio, 150));
+    set.add(assistTitNorm(assistCorta('🤖 ' + al.titulo + ' — ' + al.condominio, 150)));
+    if (al.fiscal && al.responsavel) set.add(assistTitNorm(assistCorta('🤖 Cobrar ' + al.responsavel + ': ' + al.titulo + ' — ' + al.condominio, 150)));
   });
   return set;
 }
@@ -10534,9 +10536,19 @@ async function assistTarefasIndevidasHoje(){
   await assistCarregarAgendaExistente();
   const tratados = assistTitulosJaTratados();
   return (typeof agendaTarefasData !== 'undefined' ? agendaTarefasData : []).filter(t => {
-    const tit = String(t.titulo || '').trim();
+    const tit = assistTitNorm(t.titulo);
     return !t.concluida && !t.meta_total && tit.startsWith('🤖') && (tratados.has(tit) || __assistAgConcluidasTitulo.has(tit));
+  }).concat(assistTarefasDuplicadas());
+}
+// Tarefas 🤖 abertas repetidas (mesma pessoa, mesmo título sem o nº de dias): mantém a mais antiga e lista as outras.
+function assistTarefasDuplicadas(){
+  const lista = (typeof agendaTarefasData !== 'undefined' ? agendaTarefasData : []).filter(t => !t.concluida && !t.meta_total && String(t.titulo || '').startsWith('🤖'));
+  const vistos = new Set(), extras = [];
+  lista.slice().sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')) || String(a.created_at || '').localeCompare(String(b.created_at || '')) || String(a.id).localeCompare(String(b.id))).forEach(t => {
+    const k = assistChaveAgenda(t.responsavel, t.titulo);
+    if (vistos.has(k)) extras.push(t); else vistos.add(k);
   });
+  return extras;
 }
 function assistMontarProposta(){
   const porResp = new Map();
@@ -10577,7 +10589,8 @@ async function assistCarregarAgendaExistente(){
     (data || []).forEach(t => {
       const k = assistChaveAgenda(t.responsavel, t.titulo);
       if (assistDiaLocal(t.data) === hoje) __assistAgExistentes.add(k);
-      else if (t.concluida && dias > 0 && String(t.titulo || '').startsWith('🤖')){ __assistAgConcluidas.set(k, assistDiaLocal(t.data)); __assistAgConcluidasTitulo.set(String(t.titulo).trim(), assistDiaLocal(t.data)); }
+      else if (!t.concluida && String(t.titulo || '').startsWith('🤖')) __assistAgExistentes.add(k);   // ficou aberta de outro dia: não cria outra igual
+      else if (t.concluida && dias > 0 && String(t.titulo || '').startsWith('🤖')){ __assistAgConcluidas.set(k, assistDiaLocal(t.data)); __assistAgConcluidasTitulo.set(assistTitNorm(t.titulo), assistDiaLocal(t.data)); }
     });
   }catch(e){ console.warn('Agenda do dia (leitura):', e); }
   try{   // incidentes que já viraram tarefa (qualquer dia dos últimos 60): o assistente não cria outra para o mesmo
@@ -10595,7 +10608,7 @@ async function assistRenderAgenda(){
     const semDono = g.resp === 'Sem responsável';
     const nomeAg = semDono ? '' : assistNomeNaAgenda(g.resp);
     const linhas = g.itens.map((it, ii) => {
-      const chaveAg = assistChaveAgenda(nomeAg, it.titulo), jaConc = !semDono && !__assistAgExistentes.has(chaveAg) ? (__assistAgConcluidas.get(chaveAg) || __assistAgConcluidasTitulo.get(String(it.titulo).trim())) : null;
+      const chaveAg = assistChaveAgenda(nomeAg, it.titulo), jaConc = !semDono && !__assistAgExistentes.has(chaveAg) ? (__assistAgConcluidas.get(chaveAg) || __assistAgConcluidasTitulo.get(assistTitNorm(it.titulo))) : null;
       const ja = (!semDono && __assistAgExistentes.has(chaveAg)) || !!jaConc;
       if (!ja && !semDono) novas++;
       return '<label class="as-linha-ag"><input type="checkbox" data-ag="' + gi + ':' + ii + '" ' + (ja || semDono ? 'disabled' : 'checked') + '> ' + assistTagPrio(it.prio === 'alta' ? 'Alta' : 'Média') +
@@ -27929,7 +27942,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v229';
+const APP_BUILD = 'v230';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -27975,7 +27988,7 @@ async function agendaVerificarIndevidas(forcar){
   let lista = []; try{ lista = await assistTarefasIndevidasHoje(); }catch(e){ console.warn('Tarefas já tratadas:', e); }
   if (!lista.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = 'block';
-  box.innerHTML = '⚠ <strong>' + lista.length + ' tarefa(s) automática(s) de hoje já foram tratadas</strong> (o acompanhamento foi concluído e a situação não piorou, ou a mesma tarefa foi concluída nos últimos ' + assistSilencioDias() + ' dias). Elas não deveriam estar aqui. ' +
+  box.innerHTML = '⚠ <strong>' + lista.length + ' tarefa(s) automática(s) de hoje já foram tratadas ou estão repetidas</strong> (acompanhamento concluído sem piorar, tarefa igual concluída nos últimos ' + assistSilencioDias() + ' dias, ou a mesma tarefa duplicada com outro número de dias — nesse caso fica a mais antiga). Elas não deveriam estar aqui. ' +
     '<button type="button" class="clearbtn" id="btnRemoverIndevidas" style="margin-left:6px; border-color:#f59e0b; color:#f59e0b;">🧹 Remover da agenda</button>' +
     '<div style="margin-top:6px; color:var(--text-faint);">' + lista.map(t => escapeHtml((t.responsavel || '') + ': ' + String(t.titulo || '').replace('🤖 ', ''))).join('<br>') + '</div>';
   document.getElementById('btnRemoverIndevidas').addEventListener('click', async ev => {
