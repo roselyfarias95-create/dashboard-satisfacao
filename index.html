@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v230 (2026-12-10) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v231 (2026-12-15) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -1806,6 +1806,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
         </div>
         <span id="roleTag"></span>
         <span id="syncTag" class="sync-tag">🟡 Sincronizando...</span>
+        <button type="button" class="export-excel header-export-btn" id="btnExportarCondosPlanilha" title="Baixa a planilha completa de condomínios (cadastro + implantação)">🏢 Condomínios</button>
         <button type="button" class="export-excel header-export-btn" id="btnExportarExcelFlutuante" title="Exportar as tabelas visíveis desta aba">📊 Excel</button>
         <button type="button" class="export-pdf header-export-btn" id="btnExportarPdfFlutuante" title="Gerar PDF desta aba (via impressão)">📄 PDF</button>
         <button type="button" class="header-export-btn" id="btnBackupManual" title="Salvar uma cópia de segurança de tudo agora" style="border-color:#2563eb; color:#60a5fa;">🗄️ Backup</button>
@@ -27942,7 +27943,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v230';
+const APP_BUILD = 'v231';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31451,6 +31452,47 @@ document.getElementById('atBtnSync').addEventListener('click', atAbrirConfig);
 document.getElementById('atBtnCsv').addEventListener('click', atExportarCsv);
 document.getElementById('atBtnLimpar').addEventListener('click', () => { document.getElementById('atBusca').value = ''; ['atFiltroFilial', 'atFiltroStatus', 'atFiltroResp'].forEach(i => { document.getElementById(i).value = ''; }); renderAtualizacao(); });
 ['atGrid', 'atCrono'].forEach(i => document.getElementById(i).addEventListener('click', ev => { const b = ev.target.closest('[data-at-abrir]'); if (b) atAbrirModal(b.getAttribute('data-at-abrir')); }));
+
+
+// ---------- Planilha completa de condomínios (cadastro + implantação/Entregas) ----------
+async function exportarPlanilhaCondominios(){
+  if (!sb){ alert('Sem conexão com o banco.'); return; }
+  if (typeof XLSX === 'undefined'){ alert('Biblioteca de planilha não carregada. Atualize a página (Ctrl+F5).'); return; }
+  const r = await paginar(() => sb.from('cadastro_condominios').select('*')); if (r.error){ alert('Não consegui ler o cadastro: ' + errTxt(r.error)); return; }
+  try{ await entCarregar(); }catch(e){}
+  const cad = r.data || [], ents = [...__ent.values()];
+  const achaEnt = nome => ents.find(e => normalizeNomeCondo(e.condominio) === normalizeNomeCondo(nome) || pqMesmoConjuntoTokens(e.condominio, nome));
+  const sitImpl = e => {
+    if (!e) return 'Sem registro de implantação';
+    const en = e.etapas && e.etapas.entrega;
+    if (en && en.status === 'Concluída') return 'Implantado (entrega concluída' + (en.realizada ? ' em ' + entFmt(en.realizada) : '') + ')';
+    const prox = ENT_ETAPAS.map(x => ({ x, e: (e.etapas || {})[x.k] })).find(i => !i.e || (i.e.status !== 'Concluída' && i.e.status !== 'Não se aplica'));
+    return 'Em implantação' + (prox ? ' — próxima etapa: ' + prox.x.curto : '');
+  };
+  const usados = new Set();
+  const linhas = cad.map(c => {
+    const e = achaEnt(c.nome); if (e) usados.add(e.id);
+    const d = dadosCarteiraDoNome(c.nome);
+    return { 'Condomínio': c.nome || '', 'Filial': c.filial || '', 'Status no cadastro': c.status || '', 'Situação da implantação': sitImpl(e), 'Data da entrega (implantação)': e ? entFmt(e.data_entrega || (e.etapas && e.etapas.entrega && (e.etapas.entrega.realizada || e.etapas.entrega.prevista))) : '',
+      'Responsável Sucesso do Cliente': respSCDoCondo(c), 'Supervisor técnico': d.sup || '', 'Técnico': c.tecnico_responsavel || d.tec || '', 'Síndico': c.nome_sindico || c.sindico || '', 'Telefone': c.telefone || '', 'Endereço': c.endereco || '', 'Área': c.area || '',
+      'Modalidade': c.modalidade || '', 'Unidades': c.qtd_unidades || '', 'Mensalidade': c.mensalidade || '', 'Contrato início': c.contrato_inicio || '', 'Contrato fim': c.contrato_fim || '',
+      'Armário': c.possui_armario || '', 'GPhone': c.possui_gphone || '', 'Facial': c.possui_facial || '', 'Acesso veicular': c.acesso_veicular || '', 'Sistema da guarita': c.sistema_guarita || '', 'Observações': c.obs || '' };
+  });
+  ents.filter(e => !usados.has(e.id)).forEach(e => {   // em implantação e ainda fora do cadastro
+    linhas.push({ 'Condomínio': e.condominio || '', 'Filial': ENT_FILIAL_CAD(e.filial), 'Status no cadastro': 'Ainda não está no cadastro', 'Situação da implantação': sitImpl(e), 'Data da entrega (implantação)': entFmt(e.data_entrega || (e.etapas && e.etapas.entrega && e.etapas.entrega.prevista)),
+      'Responsável Sucesso do Cliente': e.responsavel || '', 'Observações': e.obs || '' });
+  });
+  linhas.sort((x, y) => String(x['Filial']).localeCompare(String(y['Filial']), 'pt-BR') || String(x['Condomínio']).localeCompare(String(y['Condomínio']), 'pt-BR'));
+  const cols = Object.keys(linhas.reduce((o, l) => Object.assign(o, l), {}));
+  const ws = XLSX.utils.json_to_sheet(linhas, { header: cols });
+  ws['!cols'] = cols.map(c => ({ wch: Math.min(48, Math.max(12, c.length + 2, ...linhas.slice(0, 60).map(l => String(l[c] || '').length + 1))) }));
+  ws['!autofilter'] = { ref: ws['!ref'] };
+  const resumo = {}; linhas.forEach(l => { const k = String(l['Situação da implantação']).split(' (')[0].split(' —')[0]; resumo[k] = (resumo[k] || 0) + 1; });
+  const ws2 = XLSX.utils.json_to_sheet([{ 'Situação da implantação': 'Total de condomínios', 'Quantidade': linhas.length }].concat(Object.entries(resumo).map(([k, v]) => ({ 'Situação da implantação': k, 'Quantidade': v }))));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Condomínios'); XLSX.utils.book_append_sheet(wb, ws2, 'Resumo');
+  XLSX.writeFile(wb, 'condominios_servis_' + agendaHojeISO() + '.xlsx');
+}
+document.getElementById('btnExportarCondosPlanilha').addEventListener('click', async ev => { const b = ev.currentTarget; b.disabled = true; try{ await exportarPlanilhaCondominios(); }catch(e){ alert('Erro ao gerar a planilha: ' + errTxt(e)); } b.disabled = false; });
 
 function renderEntregas(){
   const lista = entFiltradas(), todos = lista.map(x => x.r);
