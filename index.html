@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v236 (2026-12-16) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v237 (2026-12-16) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -27966,7 +27966,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v236';
+const APP_BUILD = 'v237';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31565,6 +31565,17 @@ function implResumo(r){
   const venc = !!(r.previsao && !r.efetiva && sit !== 'Concluído' && r.previsao < agendaHojeISO());
   return { feitos: feitos.length, total, pct, atual, sit, venc };
 }
+// números do resumo da aba de cada condomínio (pessoas, tokens enviados e ativados, faciais)
+function implCad(pe, en, at, fa){
+  const n = v => { const x = parseInt(String(v === undefined || v === null ? '' : v).replace(/[^\d]/g, ''), 10); return isNaN(x) ? null : x; };
+  const o = { pessoas: n(pe), env: n(en), ativ: n(at), fac: n(fa) };
+  return o.pessoas ? o : null;
+}
+function implCadHtml(r, compacto){
+  const c = r.cad; if (!c) return compacto ? '' : '<div style="font-size:11.5px; color:var(--text-faint); border-top:1px solid var(--line); padding-top:6px;">👥 Cadastro dos moradores: ainda sem números (crie a aba do condomínio na planilha, com o mesmo nome, e preencha).</div>';
+  const barra = (rot, v, cor) => { const p = Math.min(100, Math.round((v || 0) / c.pessoas * 100)); return '<div style="font-size:11.5px; display:flex; justify-content:space-between;"><span>' + rot + '</span><strong>' + p + '% <span style="color:var(--text-faint); font-weight:400;">(' + (v || 0) + '/' + c.pessoas + ')</span></strong></div><div style="height:6px; border-radius:3px; background:rgba(148,163,184,.25); margin:2px 0 5px;"><div style="height:6px; border-radius:3px; width:' + p + '%; background:' + cor + ';"></div></div>'; };
+  return '<div style="border-top:1px solid var(--line); padding-top:6px; margin-top:6px;"><div style="font-size:12px; font-weight:800; margin-bottom:4px;">👥 Cadastro dos moradores · ' + c.pessoas + ' pessoas</div>' + barra('🔐 Tokens enviados', c.env, '#38bdf8') + barra('📲 Tokens ativados', c.ativ, 'var(--ok)') + barra('🙂 Faciais cadastradas', c.fac, '#a78bfa') + '</div>';
+}
 function implLerPlanilha(wb){
   for (const aba of wb.SheetNames){
     const m = atLinhasAba(wb.Sheets[aba]);
@@ -31573,7 +31584,7 @@ function implLerPlanilha(wb){
       if (!h.includes('CONDOMINIO') || h.filter(t => /^\d+\.\s/.test(t)).length < 20) continue;
       const ach = re => h.findIndex(t => re.test(t)), c = {
         nome: ach(/^CONDOMINIO$/), filial: ach(/^FILIAL$/), resp: ach(/^RESPONSAVEL/), end: ach(/^ENDERECO/), ref: ach(/^PONTO DE REFERENCIA/), foto: ach(/^FOTO/), sup: ach(/^SUPERVISOR/), tec: ach(/^TECNICO/), sigma: ach(/^CHAVE SIGMA/),
-        sind: ach(/^SINDICO/), zel: ach(/^ZELADOR/), link1: ach(/^LINK 1$/), link2: ach(/^LINK 2$/), email: ach(/^E-MAIL REPASSADO/), previsao: ach(/^PREVISAO DA ENTREGA/), visita: ach(/^DATA DA VISITA/), efetiva: ach(/^DATA DA ENTREGA/), obs: ach(/^OBSERVACOES/) };
+        sind: ach(/^SINDICO/), zel: ach(/^ZELADOR/), link1: ach(/^LINK 1$/), link2: ach(/^LINK 2$/), email: ach(/^E-MAIL REPASSADO/), previsao: ach(/^PREVISAO DA ENTREGA/), visita: ach(/^DATA DA VISITA/), efetiva: ach(/^DATA DA ENTREGA/), obs: ach(/^OBSERVACOES/), cPessoas: ach(/^CADASTRO: PESSOAS/), cEnv: ach(/^CADASTRO: TOKENS ENVIADOS/), cAtiv: ach(/^CADASTRO: TOKENS ATIVADOS/), cFac: ach(/^CADASTRO: FACIAIS/) };
       const colPasso = {}; h.forEach((t, k) => { const mm = /^(\d+)\.\s/.exec(t); if (mm) colPasso[parseInt(mm[1], 10)] = k; });
       const linhas = [];
       for (let r = i + 1; r < m.length; r++){
@@ -31581,7 +31592,7 @@ function implLerPlanilha(wb){
         const t = k => c[k] < 0 ? '' : String(m[r][c[k]] === undefined ? '' : m[r][c[k]]).trim();
         const p = {}; Object.keys(colPasso).forEach(n => { p[n] = implSim(m[r][colPasso[n]]); });
         linhas.push({ nome, filial: t('filial'), resp: t('resp'), end: t('end'), ref: t('ref'), foto: t('foto'), sup: t('sup'), tec: t('tec'), sigma: t('sigma'), sind: t('sind'), zel: t('zel'), link1: t('link1'), link2: t('link2'), email: atData(t('email')),
-          previsao: atData(t('previsao')), visita: atData(t('visita')), efetiva: atData(t('efetiva')), p, obs: t('obs') });
+          previsao: atData(t('previsao')), visita: atData(t('visita')), efetiva: atData(t('efetiva')), p, obs: t('obs'), cad: implCad(t('cPessoas'), t('cEnv'), t('cAtiv'), t('cFac')) });
       }
       return linhas;
     }
@@ -31652,7 +31663,7 @@ function implCartao(r, s){
   return '<div class="at-card" style="border-color:' + (s.venc ? 'var(--critico)' : 'var(--border, #243049)') + ';"><div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><div><div style="font-weight:800; font-size:13.5px; line-height:1.3;">' + escapeHtml(r.nome) + '</div><div style="font-size:11.5px; color:var(--text-faint);">' + escapeHtml(normalizeFilialCanonica(r.filial) || r.filial || '') + (r.resp ? ' · 👤 ' + escapeHtml(r.resp) : '') + '</div></div><span class="vn-chip" style="color:' + cor + '; border-color:' + cor + ';">' + (s.venc ? 'ENTREGA ATRASADA' : escapeHtml(s.sit.toUpperCase())) + '</span></div>' +
     '<div class="vn-barra" style="display:flex; gap:2px;">' + IMPL_PASSOS.map(p => '<span title="' + escapeHtml(p.n + '. ' + p.rot) + '" style="flex:1; height:6px; border-radius:3px; background:' + (p.ok(r) ? 'var(--ok)' : (s.atual && s.atual.n === p.n ? '#f59e0b' : 'rgba(148,163,184,.30)')) + ';"></span>').join('') + '</div>' +
     '<div style="font-size:12px;"><strong>' + s.pct + '%</strong> · ' + s.feitos + ' de ' + s.total + ' passos' + (s.atual ? '<br><strong>Próximo:</strong> ' + escapeHtml(s.atual.n + '. ' + s.atual.rot) + ' <span style="color:' + (IMPL_COR_SETOR[s.atual.setor] || '') + ';">(' + escapeHtml(s.atual.setor) + ')</span>' : '<br><span style="color:var(--ok);">Implantação concluída</span>') + '</div>' +
-    '<div>' + linhasPassos + '</div>' + (info ? '<div style="font-size:11.5px; color:var(--text-faint); border-top:1px solid var(--line); padding-top:6px; line-height:1.5;">' + info + '</div>' : '') + (links ? '<div style="font-size:11.5px;">' + links + '</div>' : '') + (r.obs ? '<div style="font-size:11.5px; color:var(--text-faint);">📝 ' + escapeHtml(r.obs) + '</div>' : '') + '</div>';
+    implCadHtml(r) + '<div>' + linhasPassos + '</div>' + (info ? '<div style="font-size:11.5px; color:var(--text-faint); border-top:1px solid var(--line); padding-top:6px; line-height:1.5;">' + info + '</div>' : '') + (links ? '<div style="font-size:11.5px;">' + links + '</div>' : '') + (r.obs ? '<div style="font-size:11.5px; color:var(--text-faint);">📝 ' + escapeHtml(r.obs) + '</div>' : '') + '</div>';
 }
 function implCrono(lista){
   const itens = lista.slice().sort((a, b) => (a.r.efetiva || a.r.previsao || '9999').localeCompare(b.r.efetiva || b.r.previsao || '9999') || a.r.nome.localeCompare(b.r.nome, 'pt-BR'));
@@ -31665,11 +31676,16 @@ function implCrono(lista){
   });
   return h + '</tbody></table></div>';
 }
+function implKpiCad(todos){
+  const c = todos.map(x => x.r.cad).filter(Boolean), P = c.reduce((a, x) => a + x.pessoas, 0); if (!P) return [];
+  const pc = k => Math.round(c.reduce((a, x) => a + (x[k] || 0), 0) / P * 100) + '%';
+  return [['Moradores (' + P + ')', c.length + ' cond.', ''], ['Tokens enviados', pc('env'), '#38bdf8'], ['Tokens ativados', pc('ativ'), 'var(--ok)'], ['Faciais', pc('fac'), '#a78bfa']];
+}
 function implRender(){
   const box = document.getElementById('implLista'); if (!box) return;
   const todos = (__impl.linhas || []).map(r => ({ r, s: implResumo(r) })), lista = implFiltradas();
   const cont = k => todos.filter(x => x.s.sit === k).length, med = todos.length ? Math.round(todos.reduce((a, x) => a + x.s.pct, 0) / todos.length) : 0, venc = todos.filter(x => x.s.venc).length;
-  document.getElementById('implKpis').innerHTML = [['Condomínios', todos.length, ''], ['Não iniciados', cont('Não iniciado'), ''], ['Em andamento', cont('Em andamento'), '#f59e0b'], ['Concluídos', cont('Concluído'), 'var(--ok)'], ['Progresso médio', med + '%', ''], ['Entrega atrasada', venc, venc ? 'var(--critico)' : '']]
+  document.getElementById('implKpis').innerHTML = [['Condomínios', todos.length, ''], ['Não iniciados', cont('Não iniciado'), ''], ['Em andamento', cont('Em andamento'), '#f59e0b'], ['Concluídos', cont('Concluído'), 'var(--ok)'], ['Progresso médio', med + '%', ''], ...implKpiCad(todos), ['Entrega atrasada', venc, venc ? 'var(--critico)' : '']]
     .map(k => '<div class="stat-box"><div class="snum"' + (k[2] ? ' style="color:' + k[2] + ';"' : '') + '>' + k[1] + '</div><div class="slbl">' + k[0] + '</div></div>').join('');
   const u = __impl.ultima ? new Date(__impl.ultima).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   document.getElementById('implInfo').innerHTML = !__impl.url ? '⚠ Ainda não está ligado à planilha. Clique em <strong>🔗 Ligar planilha</strong> e cole o link da aba CONTROLE publicada (.csv).' : (lista.length + ' condomínio(s)' + (u ? ' · última sincronização ' + u : ''));
@@ -31728,7 +31744,7 @@ function implBlocoEntrega(rec){
     return '<div style="display:flex; gap:7px; font-size:11.5px; line-height:1.35; padding:2px 4px;' + (atual ? ' background:rgba(245,158,11,.10); border-radius:6px;' : '') + '"><span style="flex:0 0 16px; color:' + (ok ? 'var(--ok)' : (atual ? '#f59e0b' : 'var(--text-faint)')) + ';">' + (ok ? '✔' : (atual ? '▶' : '○')) + '</span><span style="flex:1;' + (ok ? ' color:var(--text-faint);' : '') + '">' + (p.extra ? '🔎 ' : p.n + '. ') + escapeHtml(p.rot) + '</span>' + (det ? '<span style="color:var(--text-faint); white-space:nowrap;">' + escapeHtml(det) + '</span>' : '') + '</div>';
   }).join('');
   return '<details open style="margin-top:8px; border-top:1px solid var(--line); padding-top:6px;"><summary style="cursor:pointer; font-size:12px; font-weight:800;">🧭 Passo a passo da implantação · <span style="color:' + cor + ';">' + s.pct + '% (' + s.feitos + '/' + s.total + ')</span>' + (s.venc ? ' <span style="color:var(--critico);">· entrega atrasada</span>' : '') + '</summary>' +
-    '<div style="display:flex; gap:2px; margin:6px 0;">' + IMPL_PASSOS.map(p => '<span title="' + escapeHtml(p.n + '. ' + p.rot) + '" style="flex:1; height:5px; border-radius:3px; background:' + (p.ok(r) ? 'var(--ok)' : (s.atual && s.atual.n === p.n ? '#f59e0b' : 'rgba(148,163,184,.30)')) + ';"></span>').join('') + '</div>' + itens +
+    implCadHtml(r, true) + '<div style="display:flex; gap:2px; margin:6px 0;">' + IMPL_PASSOS.map(p => '<span title="' + escapeHtml(p.n + '. ' + p.rot) + '" style="flex:1; height:5px; border-radius:3px; background:' + (p.ok(r) ? 'var(--ok)' : (s.atual && s.atual.n === p.n ? '#f59e0b' : 'rgba(148,163,184,.30)')) + ';"></span>').join('') + '</div>' + itens +
     (s.atual ? '<div class="en-meta" style="margin-top:4px;"><strong>Próximo:</strong> ' + escapeHtml(s.atual.acao) + '</div>' : '') + '</details>';
 }
 function renderEntregas(){
