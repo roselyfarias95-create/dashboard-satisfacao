@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v234 (2026-12-16) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v236 (2026-12-16) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -5143,7 +5143,7 @@ CONDOMINIO Y	480	45"></textarea>
       <button type="button" class="clearbtn" id="entModoImpl">🧭 Passo a passo da implantação</button>
     </div>
     <div id="implPainel" style="display:none;">
-      <p class="rc-nota" style="margin:0 0 12px;">Acompanhamento das <strong>11 etapas da implantação</strong> (planejamento, comunicação, preparação técnica, regras, GPhone, cadastros, aplicativo, migração, suporte presencial e encerramento) mais as conferências de câmeras e CFTV. Os dados vêm da planilha <strong>IMPLANTAÇÃO DE CONDOMÍNIOS – CONTROLE</strong>: o que for marcado lá aparece aqui.</p>
+      <p class="rc-nota" style="margin:0 0 12px;">Acompanhamento das <strong>25 etapas da implantação</strong>, cada uma com o setor responsável (Sucesso do Cliente, Técnica – Gessica, T.I., Backoffice ou todos os setores). Os dados vêm da planilha <strong>IMPLANTAÇÃO DE CONDOMÍNIOS</strong>: o que for marcado lá aparece aqui.</p>
       <div class="stats-strip" id="implKpis"></div>
       <div class="toolbar" style="margin-bottom:12px;">
         <input type="text" class="search" id="implBusca" list="ent-condo-list" placeholder="Buscar condomínio" autocomplete="off">
@@ -5151,6 +5151,7 @@ CONDOMINIO Y	480	45"></textarea>
         <select class="filter-select" id="implFResp"><option value="">Responsável: todos</option></select>
         <select class="filter-select" id="implFSit"><option value="">Situação: todas</option></select>
         <select class="filter-select" id="implFEtapa"><option value="">Etapa atual: todas</option></select>
+        <select class="filter-select" id="implFSetor"><option value="">Setor da etapa atual: todos</option></select>
         <button type="button" class="clearbtn" id="implVerCartoes" style="border-color:var(--accent); color:var(--accent);">▦ Cartões</button>
         <button type="button" class="clearbtn" id="implVerCrono">📅 Cronograma</button>
         <a class="clearbtn" id="implAbrirPlanilha" href="https://docs.google.com/spreadsheets/d/1NgTyRyrAFrFr72k_o-u_RL49411D8gzfgSqq1lDFmM0/edit" target="_blank" rel="noopener" style="text-decoration:none;">📝 Abrir planilha</a>
@@ -16110,7 +16111,7 @@ class MultiVal extends Array {}
 function msEq(a, f){ return (f instanceof MultiVal) ? f.includes(String(a)) : a === f; }
 function msArr(f){ return Array.isArray(f) ? f.map(String) : ((f === '' || f === null || f === undefined) ? [] : [String(f)]); }   // aceita MultiVal e listas comuns
 function msToggle(sel, v){ const c = new Set(msArr(sel.value)); if (c.has(v)) c.delete(v); else c.add(v); sel.value = [...c]; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
-const MS_FILTROS = ["atFiltroFilial", "atFiltroStatus", "atFiltroResp", "implFFilial", "implFResp", "implFSit", "implFEtapa", "entFiltroFilial", "entFiltroResp", "entFiltroSit", "entFiltroEtapa", "cadSindFilial", "cadSindStatus", "cadSindTipo", "cadSindCondo", "cadSindColunas", "renovFilterFilial", "renovFilterResponsavel", "renovBreveFilterFilial", "renovBreveFilterResponsavel", "renovBreveFilterFaixa", "renovNegFilterFilial", "renovNegFilterResponsavel", "renovNegFilterStatus", "renovNegFilterTempoRenovado", "renovTAFiltroFilial", "renovTAFiltroResp", "renovTAFiltroItem", "renovTAFiltroStatus", "renovComFiltroSit", "renovRedStatus", "renovMDFilterFilial", "renovMDFilterResponsavel", "cronogramaFilterStatus", "cronogramaFilterFilial", "vnFilial", "vnResp", "vnEtapa", "rvFilial", "rvResp", "rvItem", "amFilial", "amResp", "amFase", "amItem", "enFilial", "enResp", "renovPdFilial", "renovPdResp", "renovRenovadosFilterFilial", "renovRenovadosFilterResponsavel", "renovRenovadosFilterStatus", "renovRenovadosFilterTempoRenovado", "asFiltroResp", "asFiltroTipo", "asAcFiltroResp", "asAcFiltroSit", "asAgFiltroResp", "lembreteFilterStatus", "lembreteFilterFilial", "demFilterFilial", "demFilterResponsavel", "demFilterStatus", "demFilterPrioridade", "incFilterGravidade", "incFilterStatus", "incFilterFilial", "faFilterFilial", "faFilterStatus", "adFilterFilial", "adFilterStatus", "veFilterFilial", "veFilterStatus", "veFilterSetor", "veFilterRealizada", "veFilterResponsavel", "ffFilterTipo", "vidaKanbanFilterFilial", "vidaKanbanFilterRisco", "vidaTimelineStatus", "fqrFiltroFilial", "fqrFiltroTrat", "carteirasFiltroFilial", "carteirasFiltroResp"];
+const MS_FILTROS = ["atFiltroFilial", "atFiltroStatus", "atFiltroResp", "implFFilial", "implFResp", "implFSit", "implFEtapa", "implFSetor", "entFiltroFilial", "entFiltroResp", "entFiltroSit", "entFiltroEtapa", "cadSindFilial", "cadSindStatus", "cadSindTipo", "cadSindCondo", "cadSindColunas", "renovFilterFilial", "renovFilterResponsavel", "renovBreveFilterFilial", "renovBreveFilterResponsavel", "renovBreveFilterFaixa", "renovNegFilterFilial", "renovNegFilterResponsavel", "renovNegFilterStatus", "renovNegFilterTempoRenovado", "renovTAFiltroFilial", "renovTAFiltroResp", "renovTAFiltroItem", "renovTAFiltroStatus", "renovComFiltroSit", "renovRedStatus", "renovMDFilterFilial", "renovMDFilterResponsavel", "cronogramaFilterStatus", "cronogramaFilterFilial", "vnFilial", "vnResp", "vnEtapa", "rvFilial", "rvResp", "rvItem", "amFilial", "amResp", "amFase", "amItem", "enFilial", "enResp", "renovPdFilial", "renovPdResp", "renovRenovadosFilterFilial", "renovRenovadosFilterResponsavel", "renovRenovadosFilterStatus", "renovRenovadosFilterTempoRenovado", "asFiltroResp", "asFiltroTipo", "asAcFiltroResp", "asAcFiltroSit", "asAgFiltroResp", "lembreteFilterStatus", "lembreteFilterFilial", "demFilterFilial", "demFilterResponsavel", "demFilterStatus", "demFilterPrioridade", "incFilterGravidade", "incFilterStatus", "incFilterFilial", "faFilterFilial", "faFilterStatus", "adFilterFilial", "adFilterStatus", "veFilterFilial", "veFilterStatus", "veFilterSetor", "veFilterRealizada", "veFilterResponsavel", "ffFilterTipo", "vidaKanbanFilterFilial", "vidaKanbanFilterRisco", "vidaTimelineStatus", "fqrFiltroFilial", "fqrFiltroTrat", "carteirasFiltroFilial", "carteirasFiltroResp"];
 function msOpcoes(sel){ return [...sel.options].filter(o => o.value !== '').map(o => ({ v: o.value, t: o.textContent.trim() })); }
 function msPrefixo(sel){
   const o0 = sel.options[0]; let t = o0 && o0.value === '' ? o0.textContent.trim() : '';
@@ -27965,7 +27966,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v234';
+const APP_BUILD = 'v236';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31519,48 +31520,68 @@ document.getElementById('btnExportarCondosPlanilha').addEventListener('click', a
 
 // ---------- Passo a passo da implantação (lê a planilha IMPLANTAÇÃO DE CONDOMÍNIOS – CONTROLE, publicada como .csv) ----------
 const IMPL_PASSOS = [
-  { n: 1, rot: 'Planejamento', acao: 'Confirmar previsão, data e responsável', ok: r => !!r.previsao },
-  { n: 2, rot: 'Comunicação', acao: 'Avisar síndico, explicar a mudança e confirmar ciência', ok: r => r.ciente === 'SIM' },
-  { n: 3, rot: 'Preparação técnica', acao: 'Conferir unidades de saída, abandono e técnico', ok: r => r.especiais === 'SIM' },
-  { n: 4, rot: 'Regras', acao: 'Cadastrar e conferir regras do condomínio', ok: r => r.regras === 'SIM' },
-  { n: 5, rot: 'GPhone', acao: 'Criar GPhone e validar funcionamento', ok: r => r.gphone === 'SIM' },
-  { n: 6, rot: 'Cadastros', acao: 'Atualizar dados, unidades e faciais dos moradores', ok: r => /^CONCLU/.test(atSemAc(r.cadastros)) },
-  { n: 7, rot: 'Aplicativo', acao: 'Enviar tokens e orientações Servis Mais', ok: r => r.tokens === 'SIM' },
-  { n: 8, rot: 'Migração', acao: 'Confirmar execução e registrar a data efetiva', ok: r => !!r.efetiva },
-  { n: 9, rot: 'Suporte presencial · dia 1', acao: 'Primeiro dia de apoio aos moradores', ok: r => r.visita1 === 'SIM' },
-  { n: 10, rot: 'Suporte presencial · dia 2', acao: 'Segundo dia de apoio aos moradores', ok: r => r.visita2 === 'SIM' },
-  { n: 11, rot: 'Encerramento', acao: 'Resolver pendências e validar com os responsáveis', ok: r => r.pendencias === 'SIM' },
-  { n: 12, rot: 'Câmeras dos botões de comando', acao: 'Verificar as câmeras dos botões de comando', ok: r => r.cameras === 'SIM', extra: true },
-  { n: 13, rot: 'CFTV nomeado', acao: 'Verificar se o CFTV está nomeado', ok: r => r.cftv === 'SIM', extra: true }
+  { n: 1, k: '', rot: 'Reunião de alinhamento interno', acao: 'Reunião de alinhamento interno com todos os setores', setor: 'Todos os setores', ok: r => implFeito(r, 1) },
+  { n: 2, k: 'dash', rot: 'Condomínio cadastrado no dash (aba Entregas)', acao: 'Cadastrar o condomínio no dash, na aba Entregas', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 2) },
+  { n: 3, k: '', rot: 'Boas-vindas ao síndico', acao: 'Boas-vindas realizada ao síndico', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 3) },
+  { n: 4, k: '', rot: 'Grupo de implantação criado', acao: 'Criação do grupo de implantação do condomínio', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 4) },
+  { n: 5, k: '', rot: 'Reunião de alinhamento', acao: 'Reunião de alinhamento, com participação de todos os setores', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 5) },
+  { n: 6, k: '', rot: 'Cronograma de implantação', acao: 'Montar o cronograma de implantação', setor: 'Técnica – Gessica', ok: r => implFeito(r, 6) },
+  { n: 7, k: '', rot: 'Link de cadastro de moradores', acao: 'Enviar o link de cadastro de moradores', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 7) },
+  { n: 8, k: '', rot: 'Conta no Gear', acao: 'Criar a conta no Gear', setor: 'Técnica – Gessica', ok: r => implFeito(r, 8) },
+  { n: 9, k: '', rot: 'Criação das unidades', acao: 'Criação das unidades', setor: 'Técnica – Gessica', ok: r => implFeito(r, 9) },
+  { n: 10, k: '', rot: 'Cadastro de dispositivos (tag/controle)', acao: 'Cadastro de dispositivos (tag ou controle)', setor: 'Técnica – Gessica', ok: r => implFeito(r, 10) },
+  { n: 11, k: '', rot: 'Cadastros dos moradores e token do app', acao: 'Organizar os cadastros de moradores e enviar o token do aplicativo', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 11) },
+  { n: 12, k: '', rot: 'Supervisor e técnico responsável', acao: 'Definir o supervisor e o técnico responsável', setor: 'Técnica – Gessica', ok: r => implFeito(r, 12) },
+  { n: 13, k: '', rot: 'Link 1 e link 2 (internet)', acao: 'Links 1 e 2 – link de internet', setor: 'T.I.', ok: r => implFeito(r, 13) },
+  { n: 14, k: '', rot: 'Chave Sigma', acao: 'Criação da chave Sigma', setor: 'Backoffice', ok: r => implFeito(r, 14) },
+  { n: 15, k: '', rot: 'Criação do GPhone', acao: 'Criação do GPhone', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 15) },
+  { n: 16, k: '', rot: 'Regras cadastradas', acao: 'Regras do condomínio cadastradas', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 16) },
+  { n: 17, k: '', rot: 'Cadastro de síndico e zelador (Gear e Cloud)', acao: 'Cadastro de síndico e zelador no Gear e no Cloud', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 17) },
+  { n: 18, k: '', rot: 'Contatos e app do síndico repassados', acao: 'Repassar os contatos ao síndico e o acesso ao aplicativo do síndico', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 18) },
+  { n: 19, k: '', rot: 'FastPass criado', acao: 'Criar o FastPass', setor: 'Backoffice', ok: r => implFeito(r, 19) },
+  { n: 20, k: '', rot: 'CFTV nomeado e no aplicativo', acao: 'Verificar se o CFTV está nomeado e já no aplicativo', setor: 'Backoffice', ok: r => implFeito(r, 20) },
+  { n: 21, k: '', rot: 'Câmeras do botão de ação', acao: 'Verificar as câmeras do botão de ação', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 21) },
+  { n: 22, k: 'visita', rot: 'Visita de entrega de controles e app marcada', acao: 'Marcar a visita de entrega de controles e aplicativo', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 22) },
+  { n: 23, k: 'entrega', rot: 'Entrega da portaria', acao: 'Entrega da portaria', setor: 'Todos os setores', ok: r => implFeito(r, 23) },
+  { n: 24, k: '', rot: 'Grupo vira grupo de acompanhamento', acao: 'Transformar o grupo da implantação em grupo de acompanhamento', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 24) },
+  { n: 25, k: 'pesquisa', rot: 'Pesquisa de satisfação pós-entrega (30 dias)', acao: '30 dias após a entrega: aplicar a pesquisa de satisfação na pesquisa pós-entrega', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 25) }
 ];
+const IMPL_SETORES = ['Sucesso do Cliente', 'Técnica – Gessica', 'T.I.', 'Backoffice', 'Todos os setores'];
+const IMPL_COR_SETOR = { 'Sucesso do Cliente': '#2E7D6B', 'Técnica – Gessica': '#f97316', 'T.I.': '#60a5fa', 'Backoffice': '#a78bfa', 'Todos os setores': '#94a3b8' };
 let __impl = { url: '', auto: true, ultima: '', linhas: [] }, __implCarregado = false, __implSyncando = false, __implModo = 'cartoes';
-const implSim = v => { const u = atSemAc(v); return u === 'SIM' ? 'SIM' : (u === 'NAO' ? 'NÃO' : ''); };
+const implDet = (r, p) => (p.k === 'visita' && r.visita ? 'visita ' + atFmtData(r.visita) + ' · ' : '') + (p.k === 'entrega' && r.efetiva ? 'entregue ' + atFmtData(r.efetiva) + ' · ' : '') + (p.k === 'pesquisa' && r.efetiva ? 'prevista ' + atFmtData(assistSomaDias(r.efetiva, 30)) + ' · ' : '') + p.setor;
+function implEntregaDoCondo(r){ try{ return [...__ent.values()].find(e => normalizeNomeCondo(e.condominio) === normalizeNomeCondo(r.nome) || pqMesmoConjuntoTokens(e.condominio, r.nome)) || null; }catch(e){ return null; } }
+// além do que está na planilha: 'cadastrado no dash' vale quando existe a entrega na aba Entregas, e a pesquisa pós-entrega vale quando a etapa da pesquisa foi concluída lá
+const implFeito = (r, n) => {
+  const v = r.p && r.p[n]; if (v === 'SIM' || v === 'N/A') return true;
+  const p = IMPL_PASSOS[n - 1]; if (!p || (p.k !== 'dash' && p.k !== 'pesquisa')) return false;
+  const e = implEntregaDoCondo(r); if (!e) return false;
+  return p.k === 'dash' ? true : !!(e.etapas && e.etapas.pesquisa && e.etapas.pesquisa.status === 'Concluída');
+};
+const implSim = v => { const u = atSemAc(v); return u === 'SIM' ? 'SIM' : (u === 'NAO' ? 'NÃO' : ((u === 'N/A' || /^NAO SE APLICA$/.test(u)) ? 'N/A' : '')); };
 function implResumo(r){
   const feitos = IMPL_PASSOS.filter(p => p.ok(r)), atual = IMPL_PASSOS.find(p => !p.ok(r)), total = IMPL_PASSOS.length, pct = Math.round(feitos.length / total * 100);
-  let sit = 'Em andamento';
-  if (feitos.length === total) sit = 'Concluído';
-  else if (feitos.length === 0) sit = 'Não iniciado';
-  else if (feitos.length === 1 && r.previsao) sit = 'Planejado';
-  const venc = !!(r.previsao && !r.efetiva && r.previsao < agendaHojeISO());
+  const sit = feitos.length === total ? 'Concluído' : (feitos.length === 0 ? 'Não iniciado' : 'Em andamento');
+  const venc = !!(r.previsao && !r.efetiva && sit !== 'Concluído' && r.previsao < agendaHojeISO());
   return { feitos: feitos.length, total, pct, atual, sit, venc };
 }
 function implLerPlanilha(wb){
-  const col = {}, tem = [];
   for (const aba of wb.SheetNames){
     const m = atLinhasAba(wb.Sheets[aba]);
     for (let i = 0; i < m.length; i++){
-      const h = m[i].map(t => atSemAc(t).replace(/^\d+\.\s*/, ''));
-      if (!h.includes('CONDOMINIO') || !h.some(t => /^SINDICO CIENTE/.test(t))) continue;
+      const h = m[i].map(t => atSemAc(t));
+      if (!h.includes('CONDOMINIO') || h.filter(t => /^\d+\.\s/.test(t)).length < 20) continue;
       const ach = re => h.findIndex(t => re.test(t)), c = {
         nome: ach(/^CONDOMINIO$/), filial: ach(/^FILIAL$/), resp: ach(/^RESPONSAVEL/), end: ach(/^ENDERECO/), ref: ach(/^PONTO DE REFERENCIA/), foto: ach(/^FOTO/), sup: ach(/^SUPERVISOR/), tec: ach(/^TECNICO/), sigma: ach(/^CHAVE SIGMA/),
-        sind: ach(/^SINDICO \(|^SINDICO$|^CADASTRO SINDICO/), zel: ach(/^ZELADOR/), previsao: ach(/^PREVISAO/), ciente: ach(/^SINDICO CIENTE/), especiais: ach(/^UNIDADES ESPECIAIS/), regras: ach(/^REGRAS ADICIONADAS/), gphone: ach(/^GPHONE CRIADO/),
-        cadastros: ach(/^CADASTROS$/), link1: ach(/^LINK 1$/), link2: ach(/^LINK 2$/), tokens: ach(/^TOKENS ENVIADOS/), efetiva: ach(/^DATA EFETIVA/), visita1: ach(/^VISITA DIA 1/), visita2: ach(/^VISITA DIA 2/), pendencias: ach(/^PENDENCIAS RESOLVIDAS/), cameras: ach(/^CAMERAS/), cftv: ach(/^CFTV/), obs: ach(/^OBSERVACOES/) };
+        sind: ach(/^SINDICO/), zel: ach(/^ZELADOR/), link1: ach(/^LINK 1$/), link2: ach(/^LINK 2$/), email: ach(/^E-MAIL REPASSADO/), previsao: ach(/^PREVISAO DA ENTREGA/), visita: ach(/^DATA DA VISITA/), efetiva: ach(/^DATA DA ENTREGA/), obs: ach(/^OBSERVACOES/) };
+      const colPasso = {}; h.forEach((t, k) => { const mm = /^(\d+)\.\s/.exec(t); if (mm) colPasso[parseInt(mm[1], 10)] = k; });
       const linhas = [];
       for (let r = i + 1; r < m.length; r++){
         const nome = atLimpaNome(m[r][c.nome]); if (!nome) continue;
         const t = k => c[k] < 0 ? '' : String(m[r][c[k]] === undefined ? '' : m[r][c[k]]).trim();
-        linhas.push({ nome, filial: t('filial'), resp: t('resp'), end: t('end'), ref: t('ref'), foto: t('foto'), sup: t('sup'), tec: t('tec'), sigma: t('sigma'), sind: t('sind'), zel: t('zel'), previsao: atData(t('previsao')), ciente: implSim(t('ciente')), especiais: implSim(t('especiais')), regras: implSim(t('regras')), gphone: implSim(t('gphone')),
-          cadastros: t('cadastros'), link1: t('link1'), link2: t('link2'), tokens: implSim(t('tokens')), efetiva: atData(t('efetiva')), visita1: implSim(t('visita1')), visita2: implSim(t('visita2')), pendencias: implSim(t('pendencias')), cameras: implSim(t('cameras')), cftv: implSim(t('cftv')), obs: t('obs') });
+        const p = {}; Object.keys(colPasso).forEach(n => { p[n] = implSim(m[r][colPasso[n]]); });
+        linhas.push({ nome, filial: t('filial'), resp: t('resp'), end: t('end'), ref: t('ref'), foto: t('foto'), sup: t('sup'), tec: t('tec'), sigma: t('sigma'), sind: t('sind'), zel: t('zel'), link1: t('link1'), link2: t('link2'), email: atData(t('email')),
+          previsao: atData(t('previsao')), visita: atData(t('visita')), efetiva: atData(t('efetiva')), p, obs: t('obs') });
       }
       return linhas;
     }
@@ -31590,7 +31611,7 @@ async function implSincronizar(){
     if (xl) wb = XLSX.read(await resp.arrayBuffer(), { type: 'array' });
     else { const txt = await resp.text(); if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('o link devolveu uma página da web, não a tabela. Em Publicar na Web, troque "Página da Web" por "Valores separados por vírgulas (.csv)" e copie o novo link'); wb = XLSX.read(txt, { type: 'string' }); }
     const linhas = implLerPlanilha(wb);
-    if (!linhas) throw new Error('não achei a tabela (colunas CONDOMÍNIO e SÍNDICO CIENTE). Publique a aba CONTROLE, não a PAINEL.');
+    if (!linhas) throw new Error('não achei a tabela das 25 etapas (colunas CONDOMÍNIO e "1. REUNIÃO DE ALINHAMENTO INTERNO"...). Publique a aba CONTROLE IMPLANTAÇÃO da planilha nova.');
     __impl.linhas = linhas; __impl.ultima = new Date().toISOString();
     await implGravarCfg(); implPrepararFiltros(); implRender();
     return { ok: true, total: linhas.length };
@@ -31601,17 +31622,19 @@ function implPrepararFiltros(){
   const l = __impl.linhas || [];
   fillSelect('implFFilial', [...new Set(l.map(r => normalizeFilialCanonica(r.filial) || r.filial).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
   fillSelect('implFResp', [...new Set(l.map(r => r.resp).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
-  fillSelect('implFSit', ['Não iniciado', 'Planejado', 'Em andamento', 'Concluído', 'Previsão vencida']);
+  fillSelect('implFSit', ['Não iniciado', 'Em andamento', 'Concluído', 'Entrega atrasada']);
+  fillSelect('implFSetor', IMPL_SETORES);
   fillSelect('implFEtapa', IMPL_PASSOS.map(p => p.n + '. ' + p.rot).concat(['Concluído']));
 }
 function implFiltradas(){
-  const g = i => document.getElementById(i), q = normalizeNomeCondo(g('implBusca').value || ''), fF = msArr(g('implFFilial').value).map(v => normalizeFilialCanonica(v) || v), fR = msArr(g('implFResp').value), fS = msArr(g('implFSit').value), fE = msArr(g('implFEtapa').value);
+  const g = i => document.getElementById(i), q = normalizeNomeCondo(g('implBusca').value || ''), fF = msArr(g('implFFilial').value).map(v => normalizeFilialCanonica(v) || v), fR = msArr(g('implFResp').value), fS = msArr(g('implFSit').value), fE = msArr(g('implFEtapa').value), fT = msArr(g('implFSetor').value);
   return (__impl.linhas || []).map(r => ({ r, s: implResumo(r) })).filter(({ r, s }) => {
     if (q && !normalizeNomeCondo(r.nome).includes(q)) return false;
     if (fF.length && !fF.some(f => f === (normalizeFilialCanonica(r.filial) || r.filial))) return false;
     if (fR.length && !fR.some(f => msEq(f, r.resp))) return false;
-    if (fS.length && !fS.some(f => f === s.sit || (f === 'Previsão vencida' && s.venc))) return false;
+    if (fS.length && !fS.some(f => f === s.sit || (f === 'Entrega atrasada' && s.venc))) return false;
     if (fE.length && !fE.some(f => f === (s.atual ? s.atual.n + '. ' + s.atual.rot : 'Concluído'))) return false;
+    if (fT.length && !(s.atual && fT.some(f => f === s.atual.setor))) return false;
     return true;
   });
 }
@@ -31620,25 +31643,25 @@ function implCartao(r, s){
   const cor = s.venc ? 'var(--critico)' : (implCorSit[s.sit] || 'var(--text-faint)');
   const linhasPassos = IMPL_PASSOS.map(p => {
     const ok = p.ok(r), atual = s.atual && s.atual.n === p.n;
-    let det = ''; if (p.n === 1 && r.previsao) det = 'prevista ' + atFmtData(r.previsao); if (p.n === 8 && r.efetiva) det = 'realizada ' + atFmtData(r.efetiva); if (p.n === 6 && r.cadastros) det = r.cadastros;
+    const det = implDet(r, p);
     return '<div style="display:flex; gap:7px; align-items:flex-start; font-size:11.5px; line-height:1.35; padding:2px 0;' + (atual ? ' background:rgba(245,158,11,.10); border-radius:6px; padding:3px 4px;' : '') + '"><span style="flex:0 0 16px; color:' + (ok ? 'var(--ok)' : (atual ? '#f59e0b' : 'var(--text-faint)')) + ';">' + (ok ? '✔' : (atual ? '▶' : '○')) + '</span><span style="flex:1;' + (ok ? ' color:var(--text-faint);' : '') + '">' + (p.extra ? '🔎 ' : '') + escapeHtml(p.rot) + '</span>' + (det ? '<span style="color:var(--text-faint); white-space:nowrap;">' + escapeHtml(det) + '</span>' : '') + '</div>';
   }).join('');
   const lk = (u, t) => /^https?:/i.test(u) ? '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" style="color:var(--accent);">' + t + '</a>' : '';
   const links = [lk(r.link1, '🔗 Link 1'), lk(r.link2, '🔗 Link 2'), lk(r.foto, '📷 Foto')].filter(Boolean).join(' · ');
   const info = [r.end ? '📍 ' + escapeHtml(r.end) + (r.ref ? ' (ref.: ' + escapeHtml(r.ref) + ')' : '') : (r.ref ? '📍 ref.: ' + escapeHtml(r.ref) : ''), r.sup || r.tec ? '👷 Sup.: ' + escapeHtml(r.sup || '—') + ' · Téc.: ' + escapeHtml(r.tec || '—') : '', r.sigma ? '🔑 Sigma: ' + escapeHtml(r.sigma) : '', r.sind ? '🧑‍💼 Síndico: ' + escapeHtml(r.sind) : '', r.zel ? '🧹 Zelador: ' + escapeHtml(r.zel) : ''].filter(Boolean).map(x => '<div>' + x + '</div>').join('');
-  return '<div class="at-card" style="border-color:' + (s.venc ? 'var(--critico)' : 'var(--border, #243049)') + ';"><div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><div><div style="font-weight:800; font-size:13.5px; line-height:1.3;">' + escapeHtml(r.nome) + '</div><div style="font-size:11.5px; color:var(--text-faint);">' + escapeHtml(normalizeFilialCanonica(r.filial) || r.filial || '') + (r.resp ? ' · 👤 ' + escapeHtml(r.resp) : '') + '</div></div><span class="vn-chip" style="color:' + cor + '; border-color:' + cor + ';">' + (s.venc ? 'PREVISÃO VENCIDA' : escapeHtml(s.sit.toUpperCase())) + '</span></div>' +
+  return '<div class="at-card" style="border-color:' + (s.venc ? 'var(--critico)' : 'var(--border, #243049)') + ';"><div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><div><div style="font-weight:800; font-size:13.5px; line-height:1.3;">' + escapeHtml(r.nome) + '</div><div style="font-size:11.5px; color:var(--text-faint);">' + escapeHtml(normalizeFilialCanonica(r.filial) || r.filial || '') + (r.resp ? ' · 👤 ' + escapeHtml(r.resp) : '') + '</div></div><span class="vn-chip" style="color:' + cor + '; border-color:' + cor + ';">' + (s.venc ? 'ENTREGA ATRASADA' : escapeHtml(s.sit.toUpperCase())) + '</span></div>' +
     '<div class="vn-barra" style="display:flex; gap:2px;">' + IMPL_PASSOS.map(p => '<span title="' + escapeHtml(p.n + '. ' + p.rot) + '" style="flex:1; height:6px; border-radius:3px; background:' + (p.ok(r) ? 'var(--ok)' : (s.atual && s.atual.n === p.n ? '#f59e0b' : 'rgba(148,163,184,.30)')) + ';"></span>').join('') + '</div>' +
-    '<div style="font-size:12px;"><strong>' + s.pct + '%</strong> · ' + s.feitos + ' de ' + s.total + ' passos' + (s.atual ? '<br><strong>Próximo:</strong> ' + escapeHtml(s.atual.n + '. ' + s.atual.rot) + ' — ' + escapeHtml(s.atual.acao) : '<br><span style="color:var(--ok);">Implantação concluída</span>') + '</div>' +
+    '<div style="font-size:12px;"><strong>' + s.pct + '%</strong> · ' + s.feitos + ' de ' + s.total + ' passos' + (s.atual ? '<br><strong>Próximo:</strong> ' + escapeHtml(s.atual.n + '. ' + s.atual.rot) + ' <span style="color:' + (IMPL_COR_SETOR[s.atual.setor] || '') + ';">(' + escapeHtml(s.atual.setor) + ')</span>' : '<br><span style="color:var(--ok);">Implantação concluída</span>') + '</div>' +
     '<div>' + linhasPassos + '</div>' + (info ? '<div style="font-size:11.5px; color:var(--text-faint); border-top:1px solid var(--line); padding-top:6px; line-height:1.5;">' + info + '</div>' : '') + (links ? '<div style="font-size:11.5px;">' + links + '</div>' : '') + (r.obs ? '<div style="font-size:11.5px; color:var(--text-faint);">📝 ' + escapeHtml(r.obs) + '</div>' : '') + '</div>';
 }
 function implCrono(lista){
   const itens = lista.slice().sort((a, b) => (a.r.efetiva || a.r.previsao || '9999').localeCompare(b.r.efetiva || b.r.previsao || '9999') || a.r.nome.localeCompare(b.r.nome, 'pt-BR'));
   if (!itens.length) return '<p class="empty">Nenhum condomínio com esses filtros.</p>';
-  let mes = '', h = '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th style="text-align:left;">Condomínio</th><th>Filial</th><th>Responsável</th><th>Previsão</th><th>Data efetiva</th><th>Progresso</th><th>Situação</th><th style="text-align:left;">Próximo passo</th></tr></thead><tbody>';
+  let mes = '', h = '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th style="text-align:left;">Condomínio</th><th>Filial</th><th>Responsável</th><th>Previsão da entrega</th><th>Data da entrega</th><th>Progresso</th><th>Situação</th><th style="text-align:left;">Próximo passo</th></tr></thead><tbody>';
   itens.forEach(({ r, s }) => {
     const d = r.efetiva || r.previsao, m = d ? atFmtMes(d) : 'Sem previsão definida';
     if (m !== mes){ mes = m; h += '<tr><td colspan="8" style="text-align:left; background:var(--bg-panel-2, #1b2638); font-weight:800; font-size:12px; padding:8px 10px;">📅 ' + m + '</td></tr>'; }
-    h += '<tr><td style="text-align:left; font-weight:700;">' + escapeHtml(r.nome) + '</td><td>' + escapeHtml(normalizeFilialCanonica(r.filial) || r.filial || '') + '</td><td>' + escapeHtml(r.resp || '—') + '</td><td' + (s.venc ? ' style="color:var(--critico); font-weight:700;"' : '') + '>' + (r.previsao ? atFmtData(r.previsao) : '—') + '</td><td>' + (r.efetiva ? atFmtData(r.efetiva) : '—') + '</td><td>' + s.pct + '%</td><td style="color:' + (implCorSit[s.sit] || '') + ';">' + escapeHtml(s.sit) + '</td><td style="text-align:left;">' + (s.atual ? escapeHtml(s.atual.n + '. ' + s.atual.rot) : '—') + '</td></tr>';
+    h += '<tr><td style="text-align:left; font-weight:700;">' + escapeHtml(r.nome) + '</td><td>' + escapeHtml(normalizeFilialCanonica(r.filial) || r.filial || '') + '</td><td>' + escapeHtml(r.resp || '—') + '</td><td' + (s.venc ? ' style="color:var(--critico); font-weight:700;"' : '') + '>' + (r.previsao ? atFmtData(r.previsao) : '—') + '</td><td>' + (r.efetiva ? atFmtData(r.efetiva) : '—') + '</td><td>' + s.pct + '%</td><td style="color:' + (implCorSit[s.sit] || '') + ';">' + escapeHtml(s.sit) + '</td><td style="text-align:left;">' + (s.atual ? escapeHtml(s.atual.n + '. ' + s.atual.rot + ' (' + s.atual.setor + ')') : '—') + '</td></tr>';
   });
   return h + '</tbody></table></div>';
 }
@@ -31646,7 +31669,7 @@ function implRender(){
   const box = document.getElementById('implLista'); if (!box) return;
   const todos = (__impl.linhas || []).map(r => ({ r, s: implResumo(r) })), lista = implFiltradas();
   const cont = k => todos.filter(x => x.s.sit === k).length, med = todos.length ? Math.round(todos.reduce((a, x) => a + x.s.pct, 0) / todos.length) : 0, venc = todos.filter(x => x.s.venc).length;
-  document.getElementById('implKpis').innerHTML = [['Condomínios', todos.length, ''], ['Não iniciados', cont('Não iniciado') + cont('Planejado'), ''], ['Em andamento', cont('Em andamento'), '#f59e0b'], ['Concluídos', cont('Concluído'), 'var(--ok)'], ['Progresso médio', med + '%', ''], ['Previsão vencida', venc, venc ? 'var(--critico)' : '']]
+  document.getElementById('implKpis').innerHTML = [['Condomínios', todos.length, ''], ['Não iniciados', cont('Não iniciado'), ''], ['Em andamento', cont('Em andamento'), '#f59e0b'], ['Concluídos', cont('Concluído'), 'var(--ok)'], ['Progresso médio', med + '%', ''], ['Entrega atrasada', venc, venc ? 'var(--critico)' : '']]
     .map(k => '<div class="stat-box"><div class="snum"' + (k[2] ? ' style="color:' + k[2] + ';"' : '') + '>' + k[1] + '</div><div class="slbl">' + k[0] + '</div></div>').join('');
   const u = __impl.ultima ? new Date(__impl.ultima).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   document.getElementById('implInfo').innerHTML = !__impl.url ? '⚠ Ainda não está ligado à planilha. Clique em <strong>🔗 Ligar planilha</strong> e cole o link da aba CONTROLE publicada (.csv).' : (lista.length + ' condomínio(s)' + (u ? ' · última sincronização ' + u : ''));
@@ -31655,7 +31678,7 @@ function implRender(){
 function implAbrirConfig(){
   if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
   const el = entJanela('implModalCfg', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">🔗 Ligar à planilha de implantação</div><button type="button" class="modal-close" id="implCFechar">✕</button></div>' +
-    '<ol style="font-size:12.5px; line-height:1.6; margin:10px 0 0 18px; padding:0;"><li>Abra a planilha <strong>IMPLANTAÇÃO DE CONDOMÍNIOS - CONTROLE</strong> e vá em <strong>Arquivo &gt; Compartilhar &gt; Publicar na Web</strong>.</li><li>Em <strong>Link</strong>, escolha a aba <strong>CONTROLE</strong> (não o documento inteiro) e o formato <strong>Valores separados por vírgulas (.csv)</strong>. Clique em <strong>Publicar</strong>, confirme e copie o link.</li><li>Cole abaixo. O dash lê a planilha ao abrir esta tela e a cada 30 minutos.</li></ol>' +
+    '<ol style="font-size:12.5px; line-height:1.6; margin:10px 0 0 18px; padding:0;"><li>Abra a planilha <strong>IMPLANTAÇÃO DE CONDOMÍNIOS</strong> e vá em <strong>Arquivo &gt; Compartilhar &gt; Publicar na Web</strong>.</li><li>Em <strong>Link</strong>, escolha a aba <strong>CONTROLE IMPLANTAÇÃO</strong> (não o documento inteiro) e o formato <strong>Valores separados por vírgulas (.csv)</strong>. Clique em <strong>Publicar</strong>, confirme e copie o link.</li><li>Cole abaixo. O dash lê a planilha ao abrir esta tela e a cada 30 minutos.</li></ol>' +
     '<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0;">Atenção: quem tiver o link lê a aba publicada (endereços, contatos de síndico e zelador). Para parar: Publicar na Web &gt; Interromper publicação.</p>' +
     '<label style="' + entCampo + '">Link da aba CONTROLE publicada (.csv)<input type="text" id="implCUrl" class="search" value="' + escapeHtml(__impl.url || '') + '" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" style="width:100%; box-sizing:border-box; margin-top:4px;"></label>' +
     '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button type="button" class="login-btn" id="implCSalvar" style="width:auto; margin:0; padding:9px 18px;">Salvar e sincronizar agora</button><button type="button" class="clearbtn" id="implCFechar2">Fechar</button></div><div id="implCMsg" style="margin-top:10px; font-size:12.5px;"></div>');
@@ -31685,7 +31708,7 @@ document.getElementById('implVerCartoes').addEventListener('click', () => { __im
 document.getElementById('implVerCrono').addEventListener('click', () => { __implModo = 'crono'; document.getElementById('implVerCrono').style.cssText = 'border-color:var(--accent); color:var(--accent);'; document.getElementById('implVerCartoes').style.cssText = ''; implRender(); });
 document.getElementById('implBtnLink').addEventListener('click', implAbrirConfig);
 document.getElementById('implBtnSync').addEventListener('click', async ev => { const b = ev.currentTarget; b.disabled = true; const r = await implSincronizar(); b.disabled = false; if (r.erro) alert('Não consegui sincronizar: ' + r.erro); });
-['implBusca', 'implFFilial', 'implFResp', 'implFSit', 'implFEtapa'].forEach(i => { const e = document.getElementById(i); e.addEventListener('input', implRender); e.addEventListener('change', implRender); });
+['implBusca', 'implFFilial', 'implFResp', 'implFSit', 'implFEtapa', 'implFSetor'].forEach(i => { const e = document.getElementById(i); e.addEventListener('input', implRender); e.addEventListener('change', implRender); });
 setInterval(() => { if (__impl.url && __impl.auto !== false && __implCarregado && sb && negPodeEditar()) implSincronizar(); }, 30 * 60000);
 
 
@@ -31701,10 +31724,10 @@ function implBlocoEntrega(rec){
   const s = implResumo(r), cor = s.venc ? 'var(--critico)' : (implCorSit[s.sit] || 'var(--text-faint)');
   const itens = IMPL_PASSOS.map(p => {
     const ok = p.ok(r), atual = s.atual && s.atual.n === p.n;
-    let det = ''; if (p.n === 1 && r.previsao) det = 'prevista ' + atFmtData(r.previsao); if (p.n === 8 && r.efetiva) det = 'realizada ' + atFmtData(r.efetiva); if (p.n === 6 && r.cadastros) det = r.cadastros;
+    const det = implDet(r, p);
     return '<div style="display:flex; gap:7px; font-size:11.5px; line-height:1.35; padding:2px 4px;' + (atual ? ' background:rgba(245,158,11,.10); border-radius:6px;' : '') + '"><span style="flex:0 0 16px; color:' + (ok ? 'var(--ok)' : (atual ? '#f59e0b' : 'var(--text-faint)')) + ';">' + (ok ? '✔' : (atual ? '▶' : '○')) + '</span><span style="flex:1;' + (ok ? ' color:var(--text-faint);' : '') + '">' + (p.extra ? '🔎 ' : p.n + '. ') + escapeHtml(p.rot) + '</span>' + (det ? '<span style="color:var(--text-faint); white-space:nowrap;">' + escapeHtml(det) + '</span>' : '') + '</div>';
   }).join('');
-  return '<details open style="margin-top:8px; border-top:1px solid var(--line); padding-top:6px;"><summary style="cursor:pointer; font-size:12px; font-weight:800;">🧭 Passo a passo da implantação · <span style="color:' + cor + ';">' + s.pct + '% (' + s.feitos + '/' + s.total + ')</span>' + (s.venc ? ' <span style="color:var(--critico);">· previsão vencida</span>' : '') + '</summary>' +
+  return '<details open style="margin-top:8px; border-top:1px solid var(--line); padding-top:6px;"><summary style="cursor:pointer; font-size:12px; font-weight:800;">🧭 Passo a passo da implantação · <span style="color:' + cor + ';">' + s.pct + '% (' + s.feitos + '/' + s.total + ')</span>' + (s.venc ? ' <span style="color:var(--critico);">· entrega atrasada</span>' : '') + '</summary>' +
     '<div style="display:flex; gap:2px; margin:6px 0;">' + IMPL_PASSOS.map(p => '<span title="' + escapeHtml(p.n + '. ' + p.rot) + '" style="flex:1; height:5px; border-radius:3px; background:' + (p.ok(r) ? 'var(--ok)' : (s.atual && s.atual.n === p.n ? '#f59e0b' : 'rgba(148,163,184,.30)')) + ';"></span>').join('') + '</div>' + itens +
     (s.atual ? '<div class="en-meta" style="margin-top:4px;"><strong>Próximo:</strong> ' + escapeHtml(s.atual.acao) + '</div>' : '') + '</details>';
 }
