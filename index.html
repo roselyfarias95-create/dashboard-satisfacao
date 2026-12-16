@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v233 (2026-12-16) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v234 (2026-12-16) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -27965,7 +27965,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v233';
+const APP_BUILD = 'v234';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31078,7 +31078,7 @@ function entCartao(rec, r){
   const vincBloco = (vc.length ? '<div class="en-vincs">' + vc.join('') + '</div>' : '') + ((entregue && pode && (!rec.vinculos || (v.cadastro && v.cadastro.erro) || (v.pesquisa && v.pesquisa.erro))) ? '<div class="en-acoes"><button type="button" class="clearbtn" data-ent-vincular="' + escapeHtml(rec.id) + '" style="border-color:var(--accent); color:var(--accent);">🔗 Vincular ao Cadastro e à Pesquisa</button></div>' : '');
   const chip = { andamento: 'Em andamento', atrasada: 'Etapa atrasada', concluida: 'Concluída' }[r.situacao];
   return '<div class="en-card ' + r.situacao + '" data-ent-card="' + escapeHtml(rec.id) + '"><div class="en-topo"><div><div class="en-nome">' + escapeHtml(rec.condominio) + '</div><div class="en-meta">' + escapeHtml(rec.filial || 'Filial não definida') + ' · 👤 ' + escapeHtml(rec.responsavel || 'sem responsável') + (rec.etapas.entrega.realizada && rec.etapas.entrega.status === 'Concluída' ? ' · entregue em ' + entFmt(rec.etapas.entrega.realizada) : (rec.data_entrega ? ' · entrega prevista ' + entFmt(rec.data_entrega) : '')) + '</div></div><span class="en-chip ' + r.situacao + '">' + chip + '</span></div>' +
-    barra + '<div class="en-prox">' + proxTxt + '</div><div class="en-etapas">' + etapas + '</div>' + vincBloco + pesq + (rec.obs ? '<div class="en-meta">📌 ' + escapeHtml(rec.obs) + '</div>' : '') +
+    barra + '<div class="en-prox">' + proxTxt + '</div><div class="en-etapas">' + etapas + '</div>' + implBlocoEntrega(rec) + vincBloco + pesq + (rec.obs ? '<div class="en-meta">📌 ' + escapeHtml(rec.obs) + '</div>' : '') +
     (pode ? '<div class="en-acoes"><button type="button" class="clearbtn" data-ent-editar="' + escapeHtml(rec.id) + '">✏️ Editar entrega</button><button type="button" class="clearbtn" data-ent-excluir="' + escapeHtml(rec.id) + '" style="border-color:var(--critico); color:var(--critico);">🗑 Excluir</button></div>' : '') + '</div>';
 }
 function entFmtHora(iso){ const d = new Date(iso); return isNaN(d) ? String(iso || '') : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
@@ -31688,7 +31688,28 @@ document.getElementById('implBtnSync').addEventListener('click', async ev => { c
 ['implBusca', 'implFFilial', 'implFResp', 'implFSit', 'implFEtapa'].forEach(i => { const e = document.getElementById(i); e.addEventListener('input', implRender); e.addEventListener('change', implRender); });
 setInterval(() => { if (__impl.url && __impl.auto !== false && __implCarregado && sb && negPodeEditar()) implSincronizar(); }, 30 * 60000);
 
+
+// Passo a passo da implantação (da planilha) dentro do cartão de cada entrega
+function implLinhaDoCondo(nome){
+  const l = __impl.linhas || [];
+  return l.find(x => normalizeNomeCondo(x.nome) === normalizeNomeCondo(nome)) || l.find(x => pqMesmoConjuntoTokens(x.nome, nome)) || null;
+}
+function implBlocoEntrega(rec){
+  if (!__impl.url) return '<div class="en-meta" style="margin-top:6px;">🧭 Passo a passo da implantação: planilha ainda não ligada (🧭 Passo a passo &gt; 🔗 Ligar planilha).</div>';
+  const r = implLinhaDoCondo(rec.condominio);
+  if (!r) return '<div class="en-meta" style="margin-top:6px;">🧭 Passo a passo da implantação: este condomínio ainda não tem linha na planilha CONTROLE.</div>';
+  const s = implResumo(r), cor = s.venc ? 'var(--critico)' : (implCorSit[s.sit] || 'var(--text-faint)');
+  const itens = IMPL_PASSOS.map(p => {
+    const ok = p.ok(r), atual = s.atual && s.atual.n === p.n;
+    let det = ''; if (p.n === 1 && r.previsao) det = 'prevista ' + atFmtData(r.previsao); if (p.n === 8 && r.efetiva) det = 'realizada ' + atFmtData(r.efetiva); if (p.n === 6 && r.cadastros) det = r.cadastros;
+    return '<div style="display:flex; gap:7px; font-size:11.5px; line-height:1.35; padding:2px 4px;' + (atual ? ' background:rgba(245,158,11,.10); border-radius:6px;' : '') + '"><span style="flex:0 0 16px; color:' + (ok ? 'var(--ok)' : (atual ? '#f59e0b' : 'var(--text-faint)')) + ';">' + (ok ? '✔' : (atual ? '▶' : '○')) + '</span><span style="flex:1;' + (ok ? ' color:var(--text-faint);' : '') + '">' + (p.extra ? '🔎 ' : p.n + '. ') + escapeHtml(p.rot) + '</span>' + (det ? '<span style="color:var(--text-faint); white-space:nowrap;">' + escapeHtml(det) + '</span>' : '') + '</div>';
+  }).join('');
+  return '<details open style="margin-top:8px; border-top:1px solid var(--line); padding-top:6px;"><summary style="cursor:pointer; font-size:12px; font-weight:800;">🧭 Passo a passo da implantação · <span style="color:' + cor + ';">' + s.pct + '% (' + s.feitos + '/' + s.total + ')</span>' + (s.venc ? ' <span style="color:var(--critico);">· previsão vencida</span>' : '') + '</summary>' +
+    '<div style="display:flex; gap:2px; margin:6px 0;">' + IMPL_PASSOS.map(p => '<span title="' + escapeHtml(p.n + '. ' + p.rot) + '" style="flex:1; height:5px; border-radius:3px; background:' + (p.ok(r) ? 'var(--ok)' : (s.atual && s.atual.n === p.n ? '#f59e0b' : 'rgba(148,163,184,.30)')) + ';"></span>').join('') + '</div>' + itens +
+    (s.atual ? '<div class="en-meta" style="margin-top:4px;"><strong>Próximo:</strong> ' + escapeHtml(s.atual.acao) + '</div>' : '') + '</details>';
+}
 function renderEntregas(){
+  if (!__implCarregado && !window.__implCarregando){ window.__implCarregando = true; implCarregar().then(async () => { try{ if (__impl.url && (!__impl.ultima || Date.now() - new Date(__impl.ultima).getTime() > 600000)) await implSincronizar(); }catch(e){} window.__implCarregando = false; renderEntregas(); }); }
   const lista = entFiltradas(), todos = lista.map(x => x.r);
   const box = (n, r, cor) => '<div class="stat-box"><div class="snum"' + (cor ? ' style="color:' + cor + ';"' : '') + '>' + n + '</div><div class="slbl">' + r + '</div></div>';
   const prox7 = lista.filter(({ rec }) => { const e = rec.etapas.entrega; if (!e || e.status === 'Concluída' || e.status === 'Não se aplica') return false; const d = e.prevista ? assistDiasAte(e.prevista) : null; return d !== null && d >= 0 && d <= 7; }).length;
