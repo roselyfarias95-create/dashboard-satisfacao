@@ -1366,7 +1366,7 @@ Minimum version required to store current data is: `+i+`.
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="fechamentoMensal" checked> Fechamento do Mês</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="assistenteSC" checked> Assistente SC</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="agendaDia" checked> Agenda do Dia</label>
-        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="entregas" checked> Entregas</label>
+        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="newUserTab" value="entregas" checked> Implantaçãos</label>
       </div>
       <p style="grid-column:1 / -1; font-size:10.5px; color:var(--text-faint); margin:2px 0 0;">Desmarque as abas que esse usuário não deve ver ou acessar. Administradores sempre veem todas as abas.</p>
       <button type="submit" class="login-btn users-add-btn">+ Adicionar</button>
@@ -1409,7 +1409,7 @@ Minimum version required to store current data is: `+i+`.
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="fechamentoMensal"> Fechamento do Mês</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="assistenteSC"> Assistente SC</label>
         <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="agendaDia"> Agenda do Dia</label>
-        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="entregas"> Entregas</label>
+        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text); font-weight:600;"><input type="checkbox" class="editUserTab" value="entregas"> Implantação</label>
       </div>
       <p style="grid-column:1 / -1; font-size:10.5px; color:var(--text-faint); margin:2px 0 0;">Administradores sempre veem todas as abas, independente da seleção acima.</p>
       <button type="submit" class="login-btn users-add-btn">Salvar alterações</button>
@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v237 (2026-12-16) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v238 (2026-12-16) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -1850,7 +1850,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <button type="button" class="tab-btn" data-tab="fechamentoMensal"><span class="tab-icon">📊</span><span class="tab-label">Fechamento do Mês</span></button>
       <button type="button" class="tab-btn" data-tab="configuracoes"><span class="tab-icon">⚙️</span><span class="tab-label">Configurações</span></button>
       <button type="button" class="tab-btn" data-tab="agendaDia"><span class="tab-icon">📅</span><span class="tab-label">Agenda do Dia</span></button>
-      <button type="button" class="tab-btn" data-tab="entregas"><span class="tab-icon">🚚</span><span class="tab-label">Entregas</span><span class="tab-badge" id="entregasBadge" style="display:none;"></span></button>
+      <button type="button" class="tab-btn" data-tab="entregas"><span class="tab-icon">🚚</span><span class="tab-label">Implantação</span><span class="tab-badge" id="entregasBadge" style="display:none;"></span></button>
       <button type="button" class="tab-btn" data-tab="formulariosQr"><span class="tab-icon">📱</span><span class="tab-label">Formulários QR</span></button>
       <button type="button" class="tab-btn" data-tab="atividades" id="tabBtnAtividades" style="display:none;"><span class="tab-icon">🕵️</span><span class="tab-label">Atividades da Equipe</span></button>
     </nav>
@@ -5136,10 +5136,10 @@ CONDOMINIO Y	480	45"></textarea>
     <header>
       <div><p class="eyebrow"><span class="rec"></span>Sucesso do Cliente · Servis Eletrônica</p></div>
     </header>
-    <h2 style="margin:0 0 4px; font-size:20px;">🚚 Acompanhamento de Entregas</h2>
-    <p class="rc-nota" style="margin:0 0 14px;">Cada entrega de condomínio passa por <strong>6 etapas</strong>: reunião de alinhamento, visita para entrega de controles e explicação do aplicativo, envio de token, criar o QR code do GPhone, dia da entrega e, <strong>30 dias depois</strong>, a pesquisa de satisfação. Marque cada etapa como concluída e o Assistente SC cobra as que vencerem.</p>
+    <h2 style="margin:0 0 4px; font-size:20px;">🚚 Acompanhamento de Implantação</h2>
+    <p class="rc-nota" style="margin:0 0 14px;">Cada implantação de condomínio passa por <strong>6 etapas</strong>: reunião de alinhamento, visita para entrega de controles e explicação do aplicativo, envio de token, criar o QR code do GPhone, dia da entrega e, <strong>30 dias depois</strong>, a pesquisa de satisfação. Marque cada etapa como concluída e o Assistente SC cobra as que vencerem.</p>
     <div style="display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap;">
-      <button type="button" class="clearbtn" id="entModoEntregas" style="border-color:var(--accent); color:var(--accent);">🚚 Entregas (6 etapas)</button>
+      <button type="button" class="clearbtn" id="entModoEntregas" style="border-color:var(--accent); color:var(--accent);">🚚 Implantação (6 etapas)</button>
       <button type="button" class="clearbtn" id="entModoImpl">🧭 Passo a passo da implantação</button>
     </div>
     <div id="implPainel" style="display:none;">
@@ -5169,7 +5169,7 @@ CONDOMINIO Y	480	45"></textarea>
       <select class="filter-select" id="entFiltroResp"><option value="">Responsável: todos</option></select>
       <select class="filter-select" id="entFiltroSit"><option value="">Situação: todas</option><option value="atrasada">Com etapa atrasada</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select>
       <select class="filter-select" id="entFiltroEtapa"><option value="">Próxima etapa: todas</option><option value="reuniao">Reunião de alinhamento</option><option value="visita">Visita (controles e aplicativo)</option><option value="token">Envio de token</option><option value="qrcode">QR code do GPhone</option><option value="entrega">Dia da entrega</option><option value="pesquisa">Pesquisa de 30 dias</option></select>
-      <button type="button" class="login-btn" id="entBtnNova" style="width:auto; margin:0; padding:9px 16px;">➕ Nova entrega</button>
+      <button type="button" class="login-btn" id="entBtnNova" style="width:auto; margin:0; padding:9px 16px;">➕ Nova implantação</button>
       <button type="button" class="clearbtn" id="entBtnImportar" title="Cole uma lista de condomínios e datas para criar várias entregas de uma vez">📥 Importar lista</button>
       <button type="button" class="clearbtn" id="entBtnAtualizar">↻ Atualizar</button>
     </div>
@@ -10009,7 +10009,7 @@ function assistEhOS(d){
   return d.tipo === 'Técnica' || /\bO\.\s?S\.?(?!\w)/i.test(t) || /\bOS\b/.test(t) || /ordem(?:ns)? de servi[cç]o/i.test(t);
 }
 const assistPrioOrdem = { 'Alta': 0, 'Média': 1, 'Baixa': 2 };
-const assistGrupoRotulo = { os: 'O.S. / demanda', pend: 'Pendência', inc: 'Incidente', nota: 'Avaliação baixa', pos: 'Contato pós-obra', ent: 'Entrega', tec: 'Cobrar a técnica', man: 'Manual' };
+const assistGrupoRotulo = { os: 'O.S. / demanda', pend: 'Pendência', inc: 'Incidente', nota: 'Avaliação baixa', pos: 'Contato pós-obra', ent: 'Implantação', tec: 'Cobrar a técnica', man: 'Manual' };
 // Pedidos que dependem da técnica (ou de assinatura) e precisam de cobrança. 'assinado' = data em que o contrato foi assinado (os dias de espera são calculados todo dia).
 const COBTEC_PEDIDOS = [
   { condo: 'COND. JARDIM BOTÂNICO II', pedido: '62.850', assinado: '2026-09-02' },
@@ -10726,7 +10726,7 @@ function assistTextoFimDia(dados, dia, resp){
   return 'RELATÓRIO DO DIA — ' + rcFmtData(dia) + ' · ' + (resp || 'Equipe toda') + '\n\n' +
     sec('✅ FEITO HOJE', dados.feitos, 'Nenhuma atividade registrada no dia.') + '\n\n' +
     sec('⏳ AINDA PENDENTE', dados.pend, 'Nada pendente. 🎉') + '\n\n' +
-    sec('🚚 ENTREGAS EM IMPLANTAÇÃO — pendências de hoje em diante', typeof entLinhasRelatorio === 'function' ? entLinhasRelatorio(dados.entregas || []) : [], 'Nenhuma entrega com pendência de hoje em diante.') + '\n\n' +
+    sec('🚚 IMPLANTAÇÕES EM ANDAMENTO — pendências de hoje em diante', typeof entLinhasRelatorio === 'function' ? entLinhasRelatorio(dados.entregas || []) : [], 'Nenhuma entrega com pendência de hoje em diante.') + '\n\n' +
     sec('📅 PARA AMANHÃ', dados.amanha, 'Nenhuma cobrança marcada para amanhã.') + '\n\n' +
     'Gerado pelo Assistente SC em ' + new Date().toLocaleString('pt-BR') + (assistUsuario() ? ' por ' + assistUsuario() : '') + '.';
 }
@@ -10737,7 +10737,7 @@ async function assistRenderFimDia(){
   __assistTextoFimDia = assistTextoFimDia(dados, dia, resp);
   const bloco = (tit, l, cor) => '<div class="as-card" style="border-left-color:' + cor + ';"><div class="as-tit">' + tit + ' <span style="font-weight:400; color:var(--text-faint);">(' + l.length + ')</span></div>' + (l.length ? '<ul style="margin:6px 0 0 18px; padding:0; font-size:12.5px; line-height:1.6;">' + l.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>' : '<div class="as-sub">Nada por aqui.</div>') + '</div>';
   document.getElementById('asFdCorpo').innerHTML = '<p class="rc-nota" style="margin:0 0 10px;">' + escapeHtml(resp || 'Equipe toda') + ' · ' + escapeHtml(rcFmtData(dia)) + '. O relatório junta o que foi registrado nos acompanhamentos, nas demandas e O.S. concluídas, nas pesquisas feitas, na Agenda do Dia e nas entregas de condomínios (aqui só as pendências de hoje em diante).</p>' +
-    bloco('✅ Feito', dados.feitos, 'var(--ok)') + bloco('⏳ Ainda pendente', dados.pend, '#f59e0b') + bloco('🚚 Entregas em implantação (pendências de hoje em diante)', typeof entLinhasRelatorio === 'function' ? entLinhasRelatorio(dados.entregas || []) : [], '#38bdf8') + bloco('📅 Para amanhã', dados.amanha, '#a78bfa');
+    bloco('✅ Feito', dados.feitos, 'var(--ok)') + bloco('⏳ Ainda pendente', dados.pend, '#f59e0b') + bloco('🚚 Implantações em andamento (pendências de hoje em diante)', typeof entLinhasRelatorio === 'function' ? entLinhasRelatorio(dados.entregas || []) : [], '#38bdf8') + bloco('📅 Para amanhã', dados.amanha, '#a78bfa');
 }
 async function assistCopiarFimDia(){
   if (!__assistTextoFimDia) await assistRenderFimDia();
@@ -27966,7 +27966,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v237';
+const APP_BUILD = 'v238';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -30930,7 +30930,7 @@ async function entVincularCadastro(rec){
     return { criado: false, nome: achado.nome, inativo: (achado.status || 'Ativo') === 'Inativo' };
   }
   const filial = ENT_FILIAL_CAD(rec.filial);
-  if (!filial) throw new Error('defina a filial da entrega (Editar entrega) para cadastrar o condomínio');
+  if (!filial) throw new Error('defina a filial da implantação (Editar implantação) para cadastrar o condomínio');
   const real = rec.etapas.entrega.realizada;
   const row = { item_id: todos.reduce((m, c) => Math.max(m, Number(c.item_id) || 0), 0) + 1, nome: rec.condominio, filial, responsavel: rec.responsavel, status: 'Ativo', sindico: '', modalidade: '', obs: 'Cadastrado automaticamente ao concluir a entrega' + (real ? ' em ' + entFmt(real) : '') + '.', updated_at: new Date().toISOString() };
   const { error } = await sb.from('cadastro_condominios').insert(row); if (error) throw error;
@@ -31080,7 +31080,7 @@ function entCartao(rec, r){
   const chip = { andamento: 'Em andamento', atrasada: 'Etapa atrasada', concluida: 'Concluída' }[r.situacao];
   return '<div class="en-card ' + r.situacao + '" data-ent-card="' + escapeHtml(rec.id) + '"><div class="en-topo"><div><div class="en-nome">' + escapeHtml(rec.condominio) + '</div><div class="en-meta">' + escapeHtml(rec.filial || 'Filial não definida') + ' · 👤 ' + escapeHtml(rec.responsavel || 'sem responsável') + (rec.etapas.entrega.realizada && rec.etapas.entrega.status === 'Concluída' ? ' · entregue em ' + entFmt(rec.etapas.entrega.realizada) : (rec.data_entrega ? ' · entrega prevista ' + entFmt(rec.data_entrega) : '')) + '</div></div><span class="en-chip ' + r.situacao + '">' + chip + '</span></div>' +
     barra + '<div class="en-prox">' + proxTxt + '</div><div class="en-etapas">' + etapas + '</div>' + implBlocoEntrega(rec) + vincBloco + pesq + (rec.obs ? '<div class="en-meta">📌 ' + escapeHtml(rec.obs) + '</div>' : '') +
-    (pode ? '<div class="en-acoes"><button type="button" class="clearbtn" data-ent-editar="' + escapeHtml(rec.id) + '">✏️ Editar entrega</button><button type="button" class="clearbtn" data-ent-excluir="' + escapeHtml(rec.id) + '" style="border-color:var(--critico); color:var(--critico);">🗑 Excluir</button></div>' : '') + '</div>';
+    (pode ? '<div class="en-acoes"><button type="button" class="clearbtn" data-ent-editar="' + escapeHtml(rec.id) + '">✏️ Editar implantação</button><button type="button" class="clearbtn" data-ent-excluir="' + escapeHtml(rec.id) + '" style="border-color:var(--critico); color:var(--critico);">🗑 Excluir</button></div>' : '') + '</div>';
 }
 function entFmtHora(iso){ const d = new Date(iso); return isNaN(d) ? String(iso || '') : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
 function fmtNumBR(n){ return n === null || n === undefined ? '—' : (Math.round(n * 10) / 10).toString().replace('.', ','); }
@@ -31521,7 +31521,7 @@ document.getElementById('btnExportarCondosPlanilha').addEventListener('click', a
 // ---------- Passo a passo da implantação (lê a planilha IMPLANTAÇÃO DE CONDOMÍNIOS – CONTROLE, publicada como .csv) ----------
 const IMPL_PASSOS = [
   { n: 1, k: '', rot: 'Reunião de alinhamento interno', acao: 'Reunião de alinhamento interno com todos os setores', setor: 'Todos os setores', ok: r => implFeito(r, 1) },
-  { n: 2, k: 'dash', rot: 'Condomínio cadastrado no dash (aba Entregas)', acao: 'Cadastrar o condomínio no dash, na aba Entregas', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 2) },
+  { n: 2, k: 'dash', rot: 'Condomínio cadastrado no dash (aba Implantação)', acao: 'Cadastrar o condomínio no dash, na aba Implantação', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 2) },
   { n: 3, k: '', rot: 'Boas-vindas ao síndico', acao: 'Boas-vindas realizada ao síndico', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 3) },
   { n: 4, k: '', rot: 'Grupo de implantação criado', acao: 'Criação do grupo de implantação do condomínio', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 4) },
   { n: 5, k: '', rot: 'Reunião de alinhamento', acao: 'Reunião de alinhamento, com participação de todos os setores', setor: 'Sucesso do Cliente', ok: r => implFeito(r, 5) },
@@ -31551,7 +31551,7 @@ const IMPL_COR_SETOR = { 'Sucesso do Cliente': '#2E7D6B', 'Técnica – Gessica'
 let __impl = { url: '', auto: true, ultima: '', linhas: [] }, __implCarregado = false, __implSyncando = false, __implModo = 'cartoes';
 const implDet = (r, p) => (p.k === 'visita' && r.visita ? 'visita ' + atFmtData(r.visita) + ' · ' : '') + (p.k === 'entrega' && r.efetiva ? 'entregue ' + atFmtData(r.efetiva) + ' · ' : '') + (p.k === 'pesquisa' && r.efetiva ? 'prevista ' + atFmtData(assistSomaDias(r.efetiva, 30)) + ' · ' : '') + p.setor;
 function implEntregaDoCondo(r){ try{ return [...__ent.values()].find(e => normalizeNomeCondo(e.condominio) === normalizeNomeCondo(r.nome) || pqMesmoConjuntoTokens(e.condominio, r.nome)) || null; }catch(e){ return null; } }
-// além do que está na planilha: 'cadastrado no dash' vale quando existe a entrega na aba Entregas, e a pesquisa pós-entrega vale quando a etapa da pesquisa foi concluída lá
+// além do que está na planilha: 'cadastrado no dash' vale quando existe a entrega na aba Implantação, e a pesquisa pós-entrega vale quando a etapa da pesquisa foi concluída lá
 const implFeito = (r, n) => {
   const v = r.p && r.p[n]; if (v === 'SIM' || v === 'N/A') return true;
   const p = IMPL_PASSOS[n - 1]; if (!p || (p.k !== 'dash' && p.k !== 'pesquisa')) return false;
@@ -31753,9 +31753,9 @@ function renderEntregas(){
   const box = (n, r, cor) => '<div class="stat-box"><div class="snum"' + (cor ? ' style="color:' + cor + ';"' : '') + '>' + n + '</div><div class="slbl">' + r + '</div></div>';
   const prox7 = lista.filter(({ rec }) => { const e = rec.etapas.entrega; if (!e || e.status === 'Concluída' || e.status === 'Não se aplica') return false; const d = e.prevista ? assistDiasAte(e.prevista) : null; return d !== null && d >= 0 && d <= 7; }).length;
   const pesq7 = lista.filter(({ rec }) => { const e = rec.etapas.pesquisa; if (!e || e.status === 'Concluída' || e.status === 'Não se aplica' || !e.prevista) return false; return assistDiasAte(e.prevista) <= 7; }).length;
-  document.getElementById('entKpis').innerHTML = box(todos.filter(r => r.situacao !== 'concluida').length, 'Entregas em andamento', '#38bdf8') + box(todos.reduce((a, r) => a + r.atrasadas.length, 0), 'Etapas atrasadas', todos.some(r => r.atrasadas.length) ? 'var(--critico)' : 'var(--ok)') + box(prox7, 'Entregas nos próximos 7 dias', '#f59e0b') + box(pesq7, 'Pesquisas de 30 dias a aplicar (7 dias)', '#a78bfa') + box(todos.filter(r => r.situacao === 'concluida').length, 'Concluídas', 'var(--ok)');
+  document.getElementById('entKpis').innerHTML = box(todos.filter(r => r.situacao !== 'concluida').length, 'Implantações em andamento', '#38bdf8') + box(todos.reduce((a, r) => a + r.atrasadas.length, 0), 'Etapas atrasadas', todos.some(r => r.atrasadas.length) ? 'var(--critico)' : 'var(--ok)') + box(prox7, 'Entregas da portaria nos próximos 7 dias', '#f59e0b') + box(pesq7, 'Pesquisas de 30 dias a aplicar (7 dias)', '#a78bfa') + box(todos.filter(r => r.situacao === 'concluida').length, 'Concluídas', 'var(--ok)');
   document.getElementById('entContagem').textContent = lista.length + ' entrega(s)' + (!__ent.size ? '' : '');
-  document.getElementById('entLista').innerHTML = lista.length ? lista.map(({ rec, r }) => entCartao(rec, r)).join('') : '<p class="empty" style="grid-column:1/-1;">' + (__ent.size ? 'Nenhuma entrega com esses filtros.' : 'Nenhuma entrega cadastrada ainda. Clique em "➕ Nova entrega" para começar o acompanhamento de um condomínio.') + '</p>';
+  document.getElementById('entLista').innerHTML = lista.length ? lista.map(({ rec, r }) => entCartao(rec, r)).join('') : '<p class="empty" style="grid-column:1/-1;">' + (__ent.size ? 'Nenhuma entrega com esses filtros.' : 'Nenhuma entrega cadastrada ainda. Clique em "➕ Nova implantação" para começar o acompanhamento de um condomínio.') + '</p>';
   entAtualizarBadge();
 }
 async function entAbrirAba(){
@@ -31777,7 +31777,7 @@ const entCampo = 'font-size:11px; color:var(--text-faint); font-weight:600;';
 function entAbrirModalEntrega(rec){
   if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
   const novo = !rec;
-  const el = entJanela('entModalEntrega', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">' + (novo ? '➕ Nova entrega' : '✏️ Editar entrega') + '</div><button type="button" class="modal-close" id="entMFechar" style="position:static;">×</button></div>' +
+  const el = entJanela('entModalEntrega', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">' + (novo ? '➕ Nova implantação' : '✏️ Editar implantação') + '</div><button type="button" class="modal-close" id="entMFechar" style="position:static;">×</button></div>' +
     '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">' +
     '<label style="grid-column:1 / -1; ' + entCampo + '">Condomínio<input type="text" id="entMCondo" list="ent-condo-list" autocomplete="off" placeholder="Digite o nome do condomínio" style="width:100%; margin-top:4px; box-sizing:border-box;"></label>' +
     '<label style="' + entCampo + '">Filial<select id="entMFilial" style="width:100%; margin-top:4px;"><option value="">(definir)</option><option>CEARÁ</option><option>MARANHÃO</option><option>MANAUS</option><option>SECOPI</option></select></label>' +
@@ -31899,7 +31899,7 @@ function entLerLista(texto){
 }
 function entAbrirImportar(){
   if (!negPodeEditar()){ alert('Seu perfil só consulta.'); return; }
-  const el = entJanela('entModalImportar', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📥 Importar lista de entregas</div><button type="button" class="modal-close" id="entIFechar" style="position:static;">×</button></div>' +
+  const el = entJanela('entModalImportar', '<div style="display:flex; justify-content:space-between; gap:10px;"><div style="font-size:17px; font-weight:800;">📥 Importar lista de implantações</div><button type="button" class="modal-close" id="entIFechar" style="position:static;">×</button></div>' +
     '<p style="margin:8px 0; font-size:12.5px; color:var(--text-faint);">Cole uma linha por condomínio, no formato <strong>Nome - data</strong>. Exemplo:<br><em>Santa Helena - 27/11 ou 30/11<br>Toronto - 22/12<br>Milton Vieira - 7/1/27<br>Marbello - Ainda não teve reunião de alinhamento</em></p>' +
     '<textarea id="entITexto" rows="6" style="width:100%; box-sizing:border-box; font-family:inherit;" placeholder="Cole aqui a lista..."></textarea>' +
     '<div style="display:flex; gap:8px; margin-top:8px;"><button type="button" class="login-btn" id="entILer" style="width:auto; margin:0; padding:9px 16px;">Ler lista</button></div>' +
@@ -31913,7 +31913,7 @@ function entAbrirImportar(){
     const emAberto = new Set([...__ent.values()].filter(r => entResumo(r).situacao !== 'concluida').map(r => normalizeNomeCondo(r.condominio)));
     g('entIPrevia').innerHTML = '<div style="overflow:auto;"><table class="checklist-table"><thead><tr><th></th><th style="text-align:left;">Condomínio (digite para buscar)</th><th>Filial</th><th>Responsável</th><th>Dia da entrega</th><th>Sugerir datas das etapas</th><th style="text-align:left;">Observação</th></tr></thead><tbody>' +
       linhas.map((l, i) => { const dup = emAberto.has(normalizeNomeCondo(l.nome)), sug = l.data && assistDiasAte(l.data) >= 10;
-        return '<tr data-i="' + i + '"><td><input type="checkbox" class="entIInc"' + (dup ? '' : ' checked') + '></td><td style="text-align:left; min-width:230px;"><input type="text" class="entINome" list="ent-condo-list" value="' + escapeHtml(l.nome) + '" style="width:100%; box-sizing:border-box;" autocomplete="off"><div class="entIAviso" style="font-size:11px; margin-top:2px; color:' + (dup ? 'var(--critico)' : (l.achou ? 'var(--ok)' : '#f59e0b')) + ';">' + (dup ? 'já existe uma entrega em andamento deste condomínio' : (l.achou ? 'encontrado no Cadastro' : 'não está no Cadastro: será cadastrado ao concluir a entrega (escolha a filial)')) + '</div></td>' +
+        return '<tr data-i="' + i + '"><td><input type="checkbox" class="entIInc"' + (dup ? '' : ' checked') + '></td><td style="text-align:left; min-width:230px;"><input type="text" class="entINome" list="ent-condo-list" value="' + escapeHtml(l.nome) + '" style="width:100%; box-sizing:border-box;" autocomplete="off"><div class="entIAviso" style="font-size:11px; margin-top:2px; color:' + (dup ? 'var(--critico)' : (l.achou ? 'var(--ok)' : '#f59e0b')) + ';">' + (dup ? 'já existe uma implantação em andamento deste condomínio' : (l.achou ? 'encontrado no Cadastro' : 'não está no Cadastro: será cadastrado ao concluir a entrega (escolha a filial)')) + '</div></td>' +
         '<td><select class="entIFilial"><option value="">(definir)</option><option>CEARÁ</option><option>MARANHÃO</option><option>MANAUS</option><option>SECOPI</option></select></td><td><select class="entIResp"></select></td><td><input type="date" class="entIData" value="' + escapeHtml(l.data) + '"></td><td style="text-align:center;"><input type="checkbox" class="entISug"' + (sug ? ' checked' : '') + '></td><td style="text-align:left;"><input type="text" class="entIObs" value="' + escapeHtml(l.obs) + '" style="width:100%; box-sizing:border-box; min-width:200px;"></td></tr>'; }).join('') + '</tbody></table></div>' +
       '<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0;">As datas sugeridas (reunião 14 dias antes, visita 7 dias antes, token e QR code 3 dias antes, pesquisa 30 dias depois) só valem para entregas ainda distantes. Quando a entrega é hoje ou está muito perto, deixe desmarcado e atualize cada etapa conforme for acontecendo.</p>' +
       '<p id="entIErro" style="display:none; color:var(--critico); font-size:12.5px;"></p><div style="display:flex; gap:8px; justify-content:flex-end;"><button type="button" class="logout-btn" id="entICancelar">Cancelar</button><button type="button" class="login-btn" id="entICriar" style="width:auto; margin:0; padding:9px 18px;">Criar entregas</button></div>';
@@ -31938,7 +31938,7 @@ function entAbrirImportar(){
         for (const d of dados){ const r = entNovoRegistro({ condominio: d.nome, filial: d.filial, responsavel: d.resp, data_entrega: d.data, sugerir: d.sug, obs: d.obs }); r.historico[0].texto = 'Entrega criada pela importação da lista'; await entGravar(r); logActivity('criou', 'entrega', d.nome, d.resp); }
         el.remove(); entPrepararFiltros(); renderEntregas(); try{ assistRecalcular(); }catch(e){}
         alert(dados.length + ' entrega(s) criada(s). As etapas começam como "Pendente": abra cada cartão e atualize conforme o andamento.');
-      }catch(e){ b.disabled = false; b.textContent = 'Criar entregas'; erro('Não consegui criar: ' + errTxt(e)); }
+      }catch(e){ b.disabled = false; b.textContent = 'Criar implantações'; erro('Não consegui criar: ' + errTxt(e)); }
     });
   });
 }
