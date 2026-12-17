@@ -1797,7 +1797,7 @@ CONDOMINIO Y	5	9	Concluído"></textarea>
       <div><b>Referência</b> <span id="refMes">Julho / 2026</span></div>
       <div id="totalCondos">265 condomínios monitorados</div>
       <div id="lastUpdateInfo">Atualizado em <span id="lastUpdateTime"></span></div>
-      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v238 (2026-12-16) — QR code embutido, sem depender de internet</div>
+      <div id="buildVersionTag" style="font-size:10px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace;">Build: v240 (2026-12-16) — QR code embutido, sem depender de internet</div>
       <div class="session-info">
         <div id="perfilFotoWrap" style="position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;" title="Clique pra trocar sua foto">
           <img id="perfilFotoImg" src="" alt="" style="display:none; width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
@@ -14398,6 +14398,7 @@ footer.note{text-align:center; font-size:11.5px; color:#9AA7B8; margin-top:22px;
           <th>Condomínio</th>
           <th>Filial</th>
           <th>Status</th>
+          <th>Nome do síndico</th>
           <th>Síndico</th>
           <th>Modalidade</th>
           <th>Mensalidade</th>
@@ -14955,6 +14956,7 @@ footer.note{text-align:center; font-size:11.5px; color:#9AA7B8; margin-top:22px;
         '<td class="cell-nome">'+esc(c.nome)+(c.responsavel? '<span class="resp">'+esc(c.responsavel)+'</span>':'')+(c.contratoFim? '<span class="resp contrato-fim-tag" style="color:'+corVencimentoContrato(c.contratoFim)+';">Fim do contrato: '+fmtDataBR(c.contratoFim)+'</span>':'')+'</td>'+
         '<td>'+esc(c.filial)+'</td>'+
         '<td>'+badgeStatus(c.status)+'</td>'+
+        '<td class="cell-sindico-nome">'+(c.nomeSindico? esc(c.nomeSindico) : '<span style="opacity:.45;">—</span>')+'</td>'+
         '<td>'+tagSindico(c.sindico)+'</td>'+
         '<td>'+tagModalidade(c.modalidade)+'</td>'+
         '<td>'+fmtMoeda(c.mensalidade)+'</td>'+
@@ -15461,9 +15463,9 @@ footer.note{text-align:center; font-size:11.5px; color:#9AA7B8; margin-top:22px;
   // EXPORTAÇÃO (CSV / PDF via impressão / backup HTML autônomo)
   // ==========================================================================
   document.getElementById("btnExport").addEventListener("click", function(){
-    var rows = [["Nome","Filial","Responsável","Status","Síndico","Modalidade","Mensalidade","Unidades","Armário","Gphone","Facial","Acesso Veicular","Sistema","Nota Pesquisa","Mês Pesquisa","Status Pesquisa","Observações"]];
+    var rows = [["Nome","Filial","Responsável","Status","Nome do síndico","Tipo de síndico","Modalidade","Mensalidade","Unidades","Armário","Gphone","Facial","Acesso Veicular","Sistema","Nota Pesquisa","Mês Pesquisa","Status Pesquisa","Observações"]];
     getFiltered().forEach(function(c){
-      rows.push([c.nome, c.filial, c.responsavel||"", c.status, c.sindico||"Não definido", c.modalidade||"Não definida", c.mensalidade||"", c.unidades||"", c.possuiArmario||"Não definido", c.possuiGphone||"Não definido", c.possuiFacial||"Não definido", c.acessoVeicular||"Não definido", c.sistema||"Não definido", c.pesquisaNota||"", mesLabel(c.pesquisaMes)||"", c.pesquisaStatus||"Não realizada", c.obs||""]);
+      rows.push([c.nome, c.filial, c.responsavel||"", c.status, c.nomeSindico||"", c.sindico||"Não definido", c.modalidade||"Não definida", c.mensalidade||"", c.unidades||"", c.possuiArmario||"Não definido", c.possuiGphone||"Não definido", c.possuiFacial||"Não definido", c.acessoVeicular||"Não definido", c.sistema||"Não definido", c.pesquisaNota||"", mesLabel(c.pesquisaMes)||"", c.pesquisaStatus||"Não realizada", c.obs||""]);
     });
     var csv = rows.map(function(r){
       return r.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(",");
@@ -27966,7 +27968,7 @@ async function loadAgendaDoDia(){
   agendaMarcarAtualizado();
   agendaVerificarIndevidas(true);
 }
-const APP_BUILD = 'v238';
+const APP_BUILD = 'v240';
 // Diagnóstico: para cada tarefa automática (🤖) aberta hoje, mostra os dias em que ela apareceu e se foi concluída, e o estado do acompanhamento.
 async function agendaDiagnostico(){
   const hoje = agendaHojeISO(), desde = assistSomaDias(hoje, -14), dias = assistSilencioDias();
@@ -31584,7 +31586,7 @@ function implLerPlanilha(wb){
       if (!h.includes('CONDOMINIO') || h.filter(t => /^\d+\.\s/.test(t)).length < 20) continue;
       const ach = re => h.findIndex(t => re.test(t)), c = {
         nome: ach(/^CONDOMINIO$/), filial: ach(/^FILIAL$/), resp: ach(/^RESPONSAVEL/), end: ach(/^ENDERECO/), ref: ach(/^PONTO DE REFERENCIA/), foto: ach(/^FOTO/), sup: ach(/^SUPERVISOR/), tec: ach(/^TECNICO/), sigma: ach(/^CHAVE SIGMA/),
-        sind: ach(/^SINDICO/), zel: ach(/^ZELADOR/), link1: ach(/^LINK 1$/), link2: ach(/^LINK 2$/), email: ach(/^E-MAIL REPASSADO/), previsao: ach(/^PREVISAO DA ENTREGA/), visita: ach(/^DATA DA VISITA/), efetiva: ach(/^DATA DA ENTREGA/), obs: ach(/^OBSERVACOES/), cPessoas: ach(/^CADASTRO: PESSOAS/), cEnv: ach(/^CADASTRO: TOKENS ENVIADOS/), cAtiv: ach(/^CADASTRO: TOKENS ATIVADOS/), cFac: ach(/^CADASTRO: FACIAIS/) };
+        sind: ach(/^SINDICO/), zel: ach(/^ZELADOR/), link1: ach(/^LINK 1$/), link2: ach(/^LINK 2$/), email: ach(/^(E-MAIL REPASSADO|DATA DE INICIO)/), previsao: ach(/^PREVISAO DA ENTREGA/), visita: ach(/^DATA DA VISITA/), efetiva: ach(/^DATA DA ENTREGA/), obs: ach(/^OBSERVACOES/), cPessoas: ach(/^CADASTRO: PESSOAS/), cEnv: ach(/^CADASTRO: TOKENS ENVIADOS/), cAtiv: ach(/^CADASTRO: TOKENS ATIVADOS/), cFac: ach(/^CADASTRO: FACIAIS/) };
       const colPasso = {}; h.forEach((t, k) => { const mm = /^(\d+)\.\s/.exec(t); if (mm) colPasso[parseInt(mm[1], 10)] = k; });
       const linhas = [];
       for (let r = i + 1; r < m.length; r++){
